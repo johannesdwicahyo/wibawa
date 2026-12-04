@@ -232,8 +232,17 @@ module Wibawa
       default_show_columns.map { |c| [ :row, c ] }
     end
 
-    def form_items
-      @form && !@form.items.empty? ? @form.items : default_form_items
+    # Every item of the form, or with a record: the items its `if:` conditions leave for that record.
+    def form_items(record = nil)
+      items = @form && !@form.items.empty? ? @form.items : default_form_items
+      record ? visible_items(items, record) : items
+    end
+
+    # Names of the attributes the form holds back for this record: a value sent for one is dropped.
+    def hidden_attributes(record)
+      return [] unless conditional?(form_items)
+
+      (attributes_for(form_items, model) - attributes_for(form_items(record), model)).map { |a| (a.is_a?(Hash) ? a.keys.first : a).to_s }
     end
 
     def csv_columns
@@ -346,6 +355,18 @@ module Wibawa
       attachments = model.respond_to?(:attachment_reflections) ? model.attachment_reflections.keys : []
       rich_texts = model.respond_to?(:rich_text_association_names) ? model.rich_text_association_names.map { |name| name.to_s.delete_prefix("rich_text_") } : []
       (attachments + rich_texts).map(&:to_sym)
+    end
+
+    def conditional?(items) = items.any? { |item| item.options[:if] || conditional?(item.children) }
+
+    def visible_items(items, record)
+      items.filter_map do |item|
+        next if item.options[:if] && !item.options[:if].call(record)
+        next item unless item.kind == :section
+
+        children = visible_items(item.children, record)
+        Field.new(:section, item.name, item.options, children) if children.any?
+      end
     end
 
     def attributes_for(items, klass)

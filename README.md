@@ -166,7 +166,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `column name, as:, label:, sortable:, link:, &block` | Formats: `:money`, `:cents` (money stored as an integer of hundredths: `total_cents` 1500000 shows as 15,000.00, under the label "Total"), `:badge`, `:boolean`, `:date`, `:datetime`, `:time_ago`, `:number`, `:percentage`, `:email`, `:url`, `:image`, `:text`, `:json`, `:tags`. |
 | `actions only:, &block` | Row buttons. The block adds your own links. |
 | `show { row / attributes / panel / table_for }` | Show page layout. |
-| `form { field / fields / section / has_many }` | Form layout. `field name, as:, collection:, hint:, input_html:`. |
+| `form { field / fields / section / has_many }` | Form layout. `field name, as:, collection:, hint:, input_html:, if:`. With `if: ->(record) { record.new_record? }` a field (or a `section`, or a `has_many`) is offered only when the block says yes: otherwise it is not shown, and a value sent for it is dropped, from the form, a CSV import or MCP alike. The block gets the record as it is before the posted values reach it. Not supported on a field inside `has_many`. |
 | `csv { column ... }` | Export columns (defaults to the index columns). |
 | `permit_params *attrs` | Explicit strong params, if you don't want them inferred. |
 | `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. `refuse!` works here too. |

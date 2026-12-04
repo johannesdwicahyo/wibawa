@@ -17,6 +17,7 @@ module Wibawa
     # the record at a related record outside the user's scope. Returns the
     # names of the associations that were held back, for wibawa_save.
     def wibawa_assign(record, attributes)
+      attributes = attributes.except(*resource.hidden_attributes(record)) # fields the form does not offer for this record
       rejected = wibawa_related.outside(record, attributes)
       record.assign_attributes(attributes.except(*rejected.keys))
       rejected.values
