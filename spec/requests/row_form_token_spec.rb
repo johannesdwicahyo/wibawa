@@ -1,5 +1,7 @@
 require "spec_helper"
-RSpec.describe "probe", type: :request do
+# A page drawn twice in the test app is the same text twice. Specs say `not_to include("X-9")` of whole pages,
+# and a random token on the page can contain any three characters once in a few thousand pages.
+RSpec.describe "Wibawa row form token", type: :request do
   it "has no random text on a page when forgery protection is off, and a token when it is on" do
     Order.create!(number: "A-1", customer: Customer.create!(name: "Sari"))
     a, b = 2.times.map { get "/admin/orders"; response.body }
