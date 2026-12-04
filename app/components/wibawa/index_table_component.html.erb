@@ -33,7 +33,7 @@
       <% if row_actions? %>
         <%= helpers.wibawa_icon_sprite(*row_icons) if row_icons.any? %>
         <% if row_delete? %>
-          <form id="<%= row_form_id %>" method="post" hidden><input type="hidden" name="authenticity_token" value="<%= helpers.form_authenticity_token %>" autocomplete="off"></form>
+          <form id="<%= row_form_id %>" method="post" hidden><% if helpers.protect_against_forgery? %><input type="hidden" name="authenticity_token" value="<%= helpers.form_authenticity_token %>" autocomplete="off"><% end %></form>
         <% end %>
       <% end %>
       <table class="min-w-full text-sm">
