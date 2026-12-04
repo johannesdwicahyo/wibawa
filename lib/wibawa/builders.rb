@@ -96,6 +96,10 @@ module Wibawa
 
     #   field :status, as: :select, collection: Order.statuses.keys
     #   field :notes, as: :text, hint: "Visible to staff only"
+    #   field :owner_email, if: ->(gym) { gym.new_record? }
+    # `if:` is asked with the record, as it is before the posted values reach it.
+    # When it says no, the field is not shown and a value posted for it is dropped.
+    # It works on a section and on a has_many too, but not on a field inside a has_many.
     def field(name, as: nil, label: nil, hint: nil, collection: nil, **options)
       opts = { as: as, label: label, hint: hint, collection: collection }.merge(options).compact
       @items << Field.new(:field, name.to_sym, opts, [])
@@ -110,19 +114,22 @@ module Wibawa
     #     field :product
     #     field :quantity
     #   end
-    def has_many(association, sortable: nil, allow_destroy: true, label: nil, &block)
+    def has_many(association, sortable: nil, allow_destroy: true, label: nil, if: nil, &block)
       sub = FormBuilder.new
       sub.instance_eval(&block) if block
+      # shortcut: no per-row conditions. Each row would need judging by its own record, in the form and in the params.
+      raise Error, "if: is not supported on a field inside has_many :#{association}" if sub.items.any? { |item| item.options[:if] }
+
       sortable = :position if sortable == true
-      opts = { sortable: sortable, allow_destroy: allow_destroy, label: label }.compact
+      opts = { sortable: sortable, allow_destroy: allow_destroy, label: label, if: binding.local_variable_get(:if) }.compact
       @items << Field.new(:has_many, association.to_sym, opts, sub.items)
     end
 
     # Groups fields under a heading.
-    def section(title, &block)
+    def section(title, if: nil, &block)
       sub = FormBuilder.new
       sub.instance_eval(&block) if block
-      @items << Field.new(:section, title, {}, sub.items)
+      @items << Field.new(:section, title, { if: binding.local_variable_get(:if) }.compact, sub.items)
     end
   end
 end

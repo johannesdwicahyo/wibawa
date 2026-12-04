@@ -32,7 +32,7 @@ module Wibawa
       end
     end
 
-    def items = resource.form_items
+    def items = resource.form_items(record)
     def model = resource.model
 
     def base_errors = record.errors[:base]
