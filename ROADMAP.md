@@ -38,7 +38,8 @@ Something a team can put in front of real staff.
 - [ ] Accessibility: a manual screen-reader pass (VoiceOver, NVDA)
 - [x] CSV export by primary-key batches instead of OFFSET
 - [x] README with screenshots, and a seeded demo app in the repo (`bundle exec rake demo`)
-- [ ] Publish to RubyGems with MFA and trusted publishing
+- [x] Publish to RubyGems (0.1.0, 2026-12-04, tag `v0.1.0`)
+- [ ] Trusted publishing, so a release needs no API key on a laptop
 
 **Exit:** the demo app passes the system specs in both themes at 390 px and 1440 px, and `gem install wibawa` works.
 
