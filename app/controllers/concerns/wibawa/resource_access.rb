@@ -46,6 +46,10 @@ module Wibawa
 
     # Writes an audit entry when config.audit_log is on. `data` is the record's
     # saved_changes, or whatever describes the action.
+    # For a member, batch or page action's block: stop, tell the user why, and
+    # leave no audit entry, since nothing was done.
+    def refuse!(message) = raise(Wibawa::ActionRefused, message)
+
     def wibawa_audit(action, record = nil, data = nil)
       return unless Wibawa.config.audit_log
 

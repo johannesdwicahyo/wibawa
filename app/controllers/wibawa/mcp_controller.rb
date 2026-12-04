@@ -212,7 +212,7 @@ module Wibawa
       failure("Not found.")
     rescue Wibawa::NotAuthorized
       failure("Not authorized.")
-    rescue ToolError => e
+    rescue ToolError, Wibawa::ActionRefused => e
       failure(e.message)
     end
 

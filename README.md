@@ -170,7 +170,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `csv { column ... }` | Export columns (defaults to the index columns). |
 | `permit_params *attrs` | Explicit strong params, if you don't want them inferred. |
 | `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. |
-| `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. |
+| `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. Call `refuse!("why")` when the action cannot go ahead: the reason is shown as an error and nothing goes in the audit log. |
 | `actions :all, except: [...]` | Turn off CRUD actions for this resource. |
 | `includes *associations` | Extra eager loading (column associations are included automatically). |
 | `controller { def ... }` | Override `scoped_collection`, `find_record`, `build_record`, `record_params`, `after_save_path`. |

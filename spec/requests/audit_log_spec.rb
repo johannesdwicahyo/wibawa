@@ -45,6 +45,14 @@ RSpec.describe "Wibawa audit log", type: :request do
     expect(entries.fourth.data).to eq("ids" => [ order.id.to_s ], "count" => 1)
   end
 
+  it "records nothing for an action that refused, and says why" do
+    2.times { post "/admin/orders/#{order.id}/actions/pay", headers: { "Referer" => "http://www.example.com/admin/orders/#{order.id}" } }
+
+    expect(entries.pluck(:action)).to eq(%w[pay])
+    expect(response).to redirect_to("/admin/orders/#{order.id}")
+    expect(flash[:alert]).to eq("Already paid")
+  end
+
   it "masks secrets and cannot be edited" do
     expect(Wibawa::AuditEntry.filter("password_digest" => %w[a b], "name" => %w[x y], "updated_at" => [ 1, 2 ]))
       .to eq("password_digest" => "[FILTERED]", "name" => %w[x y])

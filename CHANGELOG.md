@@ -4,6 +4,7 @@
 
 First release.
 
+- `refuse!("why")` in a member, batch or page action block stops the action, shows the reason as an error (to an MCP agent too) and writes no audit entry; before, a block that turned an action down by redirecting was still recorded as done
 - One-file-per-model resource DSL: menu, scopes, filters, search, index columns, show, form, CSV
 - Batch actions (with built-in batch delete) and member actions
 - Nested `has_many` forms with add, remove and drag-to-reorder

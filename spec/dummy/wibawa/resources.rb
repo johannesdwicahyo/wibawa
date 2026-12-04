@@ -29,7 +29,10 @@ Wibawa.resource Order do
     end
   end
 
-  member_action(:pay) { |order| order.paid! }
+  member_action(:pay) do |order|
+    refuse!("Already paid") if order.paid?
+    order.paid!
+  end
 end
 
 Wibawa.report :orders_by_status do
