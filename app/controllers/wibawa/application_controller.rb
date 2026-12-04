@@ -24,6 +24,10 @@ module Wibawa
       end
     end
 
+    rescue_from Wibawa::ActionRefused do |refusal|
+      redirect_back_or_to root_path, alert: refusal.message, status: :see_other
+    end
+
     private
 
     def wibawa_authenticate!

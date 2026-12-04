@@ -169,8 +169,8 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `form { field / fields / section / has_many }` | Form layout. `field name, as:, collection:, hint:, input_html:`. |
 | `csv { column ... }` | Export columns (defaults to the index columns). |
 | `permit_params *attrs` | Explicit strong params, if you don't want them inferred. |
-| `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. |
-| `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. |
+| `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. `refuse!` works here too. |
+| `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. Call `refuse!("why")` when the action cannot go ahead: the reason is shown as an error (to an MCP agent too) and nothing goes in the audit log. Call it before changing anything. |
 | `actions :all, except: [...]` | Turn off CRUD actions for this resource. |
 | `includes *associations` | Extra eager loading (column associations are included automatically). |
 | `controller { def ... }` | Override `scoped_collection`, `find_record`, `build_record`, `record_params`, `after_save_path`. |
@@ -361,7 +361,7 @@ end
 ```
 
 - **Content** is a template from your app (`view`), or a block run in the view: `content { tag.p("Jobs waiting: #{Job.pending.count}") }`.
-- **Actions** become buttons in the page header. The block runs in the controller on POST, so it can `redirect_to` or `send_data` itself.
+- **Actions** become buttons in the page header. The block runs in the controller on POST, so it can `redirect_to` or `send_data` itself. `refuse!("why")` stops it with an error message and no audit entry.
 - **Authorization** is `:show` on the `Wibawa::Page` object, and each action's name for its button. Pundit looks for `Wibawa::PagePolicy`.
 - Pages appear in the command palette, and their actions in the audit log.
 

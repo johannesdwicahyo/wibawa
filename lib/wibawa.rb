@@ -16,6 +16,7 @@ module Wibawa
   class Error < StandardError; end
   class ResourceNotFound < Error; end
   class NotAuthorized < Error; end
+  class ActionRefused < Error; end
 
   class << self
     def config

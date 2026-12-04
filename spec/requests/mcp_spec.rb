@@ -114,6 +114,7 @@ RSpec.describe "Wibawa MCP server", type: :request do
     expect(call("update_record", resource: "orders", id: order.id, attributes: { number: "" })["error"]).to include("Number")
     expect(call("run_action", resource: "orders", id: order.id, action: "pay")["message"]).to eq("Pay done.")
     expect(order.reload).to be_paid
+    expect(call("run_action", resource: "orders", id: order.id, action: "pay")).to eq("error" => "Already paid")
 
     expect(call("delete_record", resource: "orders", id: order.id)).to eq("deleted" => order.id)
   end

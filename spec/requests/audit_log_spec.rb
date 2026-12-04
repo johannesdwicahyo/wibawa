@@ -45,6 +45,35 @@ RSpec.describe "Wibawa audit log", type: :request do
     expect(entries.fourth.data).to eq("ids" => [ order.id.to_s ], "count" => 1)
   end
 
+  it "records nothing for an action that refused, and says why" do
+    2.times { post "/admin/orders/#{order.id}/actions/pay", headers: { "Referer" => "http://www.example.com/admin/orders/#{order.id}" } }
+
+    expect(entries.pluck(:action)).to eq(%w[pay])
+    expect(response).to redirect_to("/admin/orders/#{order.id}")
+    expect(flash[:alert]).to eq("Already paid")
+  end
+
+  it "records nothing for a batch action or a page action that refused" do
+    Wibawa.registry.fetch("orders").batch_action(:hold) { |_orders| refuse!("Not today") }
+    Wibawa.registry.page("maintenance").action(:purge) { refuse!("Nothing to purge") }
+
+    post "/admin/orders/batch", params: { batch_action: "hold", ids: [ order.id ] }
+    expect(response).to redirect_to("/admin/")
+    expect(flash[:alert]).to eq("Not today")
+
+    post "/admin/pages/maintenance/purge"
+    expect(flash[:alert]).to eq("Nothing to purge")
+    expect(entries.count).to eq(0)
+
+    Wibawa.config.mcp_authenticate_with { |token| :agent if token == "secret" }
+    Wibawa.config.mcp_write = true
+    post "/admin/mcp", headers: { "Authorization" => "Bearer secret", "Accept" => "application/json", "Content-Type" => "application/json" },
+                       params: { jsonrpc: "2.0", id: 1, method: "tools/call",
+                                 params: { name: "run_batch_action", arguments: { resource: "orders", action: "hold", ids: [ order.id ] } } }.to_json
+    expect(response.body).to include("Not today")
+    expect(entries.count).to eq(0)
+  end
+
   it "masks secrets and cannot be edited" do
     expect(Wibawa::AuditEntry.filter("password_digest" => %w[a b], "name" => %w[x y], "updated_at" => [ 1, 2 ]))
       .to eq("password_digest" => "[FILTERED]", "name" => %w[x y])
