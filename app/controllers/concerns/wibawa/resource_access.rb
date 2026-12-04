@@ -44,12 +44,13 @@ module Wibawa
       @wibawa_presenter ||= Wibawa::Presenter.new(view_context)
     end
 
-    # Writes an audit entry when config.audit_log is on. `data` is the record's
-    # saved_changes, or whatever describes the action.
     # For a member, batch or page action's block: stop, tell the user why, and
-    # leave no audit entry, since nothing was done.
+    # leave no audit entry. Call it before the block changes anything: what the
+    # block already did stays done.
     def refuse!(message) = raise(Wibawa::ActionRefused, message)
 
+    # Writes an audit entry when config.audit_log is on. `data` is the record's
+    # saved_changes, or whatever describes the action.
     def wibawa_audit(action, record = nil, data = nil)
       return unless Wibawa.config.audit_log
 
