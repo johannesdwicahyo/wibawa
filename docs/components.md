@@ -62,6 +62,7 @@ Which component draws what:
 | New and edit | `form_page`, which renders a `field` per field and `nested_fields` per `has_many` block |
 | A long association, in a form or a filter | `combobox`, whose matches are `combobox_options` |
 | CSV import | `import_page` and, for a background import, `import_status`; both render `import_result` |
+| An action that asks for input (`fields:`) | `action_input_page`, which renders a `field` per field |
 | Dashboard | `dashboard` |
 | Report | `report_page`, which renders `pagination` |
 | The plain tables: a record's associated records, dashboard tables, a report's rows, the import preview | `table` |
@@ -487,6 +488,23 @@ Example: name the list a hit comes from ("Orders") instead of its kind ("Order")
 module Admin
   class SearchResultsComponent < Wibawa::SearchResultsComponent
     def hint(resource) = resource.label
+  end
+end
+```
+
+### action_input_page
+
+The page a member or batch action declared with `fields:` opens before it runs: its question, the fields, the button that runs it and Cancel.
+
+Receives: `resource:`, `action:`, `input:` (a `Wibawa::ActionInput`), and `record:` for a member action or `ids:` for a batch action. Worth overriding: `title`, `question`, `breadcrumbs`, `cancel_url`, `button_style`.
+
+Example: every such page says that what is typed is kept in the audit log.
+
+```ruby
+# app/components/admin/action_input_page_component.rb
+module Admin
+  class ActionInputPageComponent < Wibawa::ActionInputPageComponent
+    def question = [ super, "What you type is kept in the audit log." ].compact.join(" ")
   end
 end
 ```

@@ -143,7 +143,15 @@ module Wibawa
       ids = Array(params[:ids]).compact_blank
       return redirect_back_or_to(resources_path(resource: resource.key), alert: t("wibawa.flash.nothing_selected"), status: :see_other) if ids.empty?
 
-      action, result, = run_batch_action(action.name, ids)
+      # An action with fields asks for them first, on a page that carries the selection along.
+      @input = Wibawa::ActionInput.new(action, params[:input])
+      if action.fields? && !(params[:confirmed].present? && @input.complete?)
+        @action = action
+        @ids = ids
+        return render(:action_input, status: :unprocessable_entity) # not 200: Turbo only draws a form's answer when it is a redirect or an error
+      end
+
+      action, result, = run_batch_action(action.name, ids, @input)
       return if performed?
 
       message = result.is_a?(String) ? result : t("wibawa.flash.batch_done", action: action.label, count: ids.size)
@@ -152,11 +160,18 @@ module Wibawa
 
     def member
       action = resource.find_member_action(params[:member_action]) || raise(Wibawa::ResourceNotFound)
-      raise Wibawa::ResourceNotFound unless request.request_method_symbol == action.http_method
+      asking = action.fields? && request.get? # its button is a link to the page that asks for the fields
+      raise Wibawa::ResourceNotFound unless asking || request.request_method_symbol == action.http_method
 
       wibawa_authorize!(action.name, record)
-      result = instance_exec(record, &action.block)
-      wibawa_audit(action.name, record)
+      @input = Wibawa::ActionInput.new(action, params[:input])
+      if asking || !@input.complete?
+        @action = action
+        return render(:action_input, status: asking ? :ok : :unprocessable_entity)
+      end
+
+      result = instance_exec(record, @input.to_h, &action.block)
+      wibawa_audit(action.name, record, @input.given && { input: @input.given })
       return if performed?
 
       message = result.is_a?(String) ? result : t("wibawa.flash.action_done", action: action.label)

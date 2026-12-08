@@ -32,7 +32,7 @@ module Wibawa
       list = resource.member_actions.filter_map do |action|
         next unless wibawa_authorized?(action.name, record)
 
-        { label: action.label, icon: "bolt", method: action.http_method,
+        { label: action.label, icon: "bolt", method: (action.http_method unless action.fields?),
           style: action.destructive? ? :danger : :secondary, confirm: action.confirm,
           url: member_action_resource_path(resource: resource.key, id: record, member_action: action.name) }
       end

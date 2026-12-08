@@ -64,6 +64,7 @@ module Wibawa
     end
 
     def required?
+      return true if field.options[:required]
       return false unless klass.respond_to?(:validators_on)
 
       klass.validators_on(name, attribute).any? { |v| v.kind == :presence && v.options.slice(:if, :unless, :on).empty? }

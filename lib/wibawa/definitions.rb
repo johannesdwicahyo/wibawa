@@ -54,5 +54,12 @@ module Wibawa
     def confirm = options[:confirm]
     def http_method = (options[:method] || :post).to_sym
     def destructive? = !!options[:destructive]
+
+    # What the action asks for before it runs: `fields: { notes: :text, reason: { as: :select, collection: [...], required: true } }`.
+    def fields? = options[:fields].present?
+
+    def fields
+      (options[:fields] || {}).map { |name, opts| Field.new(:field, name.to_sym, opts.is_a?(Hash) ? opts : { as: opts }, []) }
+    end
   end
 end

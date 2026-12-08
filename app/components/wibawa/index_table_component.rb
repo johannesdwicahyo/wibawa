@@ -40,7 +40,7 @@ module Wibawa
     end
 
     def batch_confirm(action)
-      return nil unless action.confirm
+      return nil if action.fields? || !action.confirm # an action with fields asks on its own page
 
       action.confirm == true ? t("wibawa.confirm_batch", action: action.label.downcase) : action.confirm
     end

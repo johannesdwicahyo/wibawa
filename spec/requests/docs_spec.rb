@@ -59,6 +59,7 @@ RSpec.describe "Wibawa docs", type: :request do
       Wibawa.config.site_title = "Admin"
       Wibawa.config.saved_views = false
       Wibawa.config.background_import = false
+      Wibawa.load! # drops the action one example adds
       Object.send(:remove_const, :Admin) if defined?(Admin)
     end
 
@@ -147,6 +148,10 @@ RSpec.describe "Wibawa docs", type: :request do
       import = Wibawa::Import.create!(resource_key: "orders", filename: "secret-name.csv", status: "finished", result: { created: 1, updated: 0 })
       get "/admin/orders/imports/#{import.id}"
       expect(response.body).to include(">Import ##{import.id}<")                                            # import_status
+
+      Wibawa.registry.fetch("orders").member_action(:resolve, confirm: "Sure?", fields: { notes: :text }) { nil }
+      get "/admin/orders/#{order.id}/actions/resolve"
+      expect(response.body).to include("Sure? What you type is kept in the audit log.")                    # action_input_page
 
       get "/admin/pages/maintenance"
       expect(response.body).to include("Housekeeping. Staff only.")                                        # custom_page

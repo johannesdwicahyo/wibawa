@@ -11,6 +11,7 @@ require "wibawa/registry"
 require "wibawa/model_history"
 require "wibawa/related_scope"
 require "wibawa/mcp_scopes"
+require "wibawa/action_input"
 
 module Wibawa
   class Error < StandardError; end
