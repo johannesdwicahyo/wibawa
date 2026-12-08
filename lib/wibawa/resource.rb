@@ -130,12 +130,15 @@ module Wibawa
     #     "#{orders.size} orders marked as paid"
     #   end
     #   batch_action :destroy, false      # turn off the built-in batch delete
-    def batch_action(name, enabled = true, label: nil, confirm: nil, &block)
+    #
+    # With `fields:` the action first asks for them on a page of its own, and
+    # the block gets what was typed as a second argument (see member_action).
+    def batch_action(name, enabled = true, label: nil, confirm: nil, fields: nil, &block)
       name = name.to_sym
       if enabled == false
         @disabled_batch_actions << name
       else
-        @batch_actions << Action.new(name, { label: label, confirm: confirm }.compact, block)
+        @batch_actions << Action.new(name, { label: label, confirm: confirm, fields: fields }.compact, block)
       end
     end
 
@@ -143,8 +146,17 @@ module Wibawa
     #     order.refund!
     #     "Order refunded"
     #   end
-    def member_action(name, method: :post, label: nil, confirm: nil, destructive: false, &block)
-      opts = { method: method, label: label, confirm: confirm, destructive: destructive }.compact
+    #
+    # An action that needs something typed first:
+    #   member_action :resolve, confirm: "You checked the records?", fields: { notes: :text } do |ticket, input|
+    #     ticket.resolve!(input[:notes])   # a String, or nil when left empty
+    #   end
+    # A field is `name: :type` or `name: { as:, label:, hint:, collection:, required: true }`.
+    # Its button opens a page with the question, the fields and the button that runs it.
+    def member_action(name, method: :post, label: nil, confirm: nil, destructive: false, fields: nil, &block)
+      raise Error, "member_action :#{name} has fields:, so it cannot use method: :get" if fields.present? && method.to_sym == :get
+
+      opts = { method: method, label: label, confirm: confirm, destructive: destructive, fields: fields }.compact
       @member_actions << Action.new(name.to_sym, opts, block)
     end
 

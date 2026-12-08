@@ -169,8 +169,8 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `form { field / fields / section / has_many }` | Form layout. `field name, as:, collection:, hint:, input_html:, if:`. With `if: ->(record) { record.new_record? }` a field (or a `section`, or a `has_many`) is offered only when the block says yes: otherwise it is not shown, and a value sent for it is dropped, from the form, a CSV import or MCP alike. The block gets the record as it is before the posted values reach it. Not supported on a field inside `has_many`. |
 | `csv { column ... }` | Export columns (defaults to the index columns). |
 | `permit_params *attrs` | Explicit strong params, if you don't want them inferred. |
-| `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. `refuse!` works here too. |
-| `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. Call `refuse!("why")` when the action cannot go ahead: the reason is shown as an error (to an MCP agent too) and nothing goes in the audit log. Call it before changing anything. |
+| `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. `refuse!` and `fields:` work here too; the fields are asked once for the whole selection. |
+| `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. Call `refuse!("why")` when the action cannot go ahead: the reason is shown as an error (to an MCP agent too) and nothing goes in the audit log. Call it before changing anything. With `fields: { notes: :text }` the button opens a page that asks for them first, and the block gets them as a second argument: see [Actions that ask for input](#actions-that-ask-for-input). |
 | `actions :all, except: [...]` | Turn off CRUD actions for this resource. |
 | `includes *associations` | Extra eager loading (column associations are included automatically). |
 | `controller { def ... }` | Override `scoped_collection`, `find_record`, `build_record`, `record_params`, `after_save_path`. |
@@ -181,6 +181,26 @@ Column, panel and action blocks run in the view or controller, so `link_to`, `nu
 
 - **UUID keys** work throughout: links, sorting, batch selection, filters, the audit log and saved views. Searching compares a term with a key or a number column only when it could be one, so a search for "123" over a UUID column is not an error.
 - **Wibawa's own tables** (`wibawa_saved_views`, `wibawa_audit_entries`, `wibawa_imports`) take the app's key type: their generators follow `config.generators { |g| g.orm :active_record, primary_key_type: :uuid }`, or `--primary-key-type=uuid`. This matters because Wibawa's models inherit from your `ApplicationRecord`: if that assigns UUIDs itself, these tables must have UUID keys too (and no default, if your tables have none).
+#### Actions that ask for input
+
+```ruby
+member_action :resolve, confirm: "You checked the payer's records?",
+              fields: { notes: :text, outcome: { as: :select, collection: %w[paid void], required: true } } do |ticket, input|
+  ticket.resolve!(input[:outcome], note: input[:notes])
+end
+
+batch_action :hold, fields: { notes: :text } do |tickets, input|
+  tickets.update_all(held_note: input[:notes])
+end
+```
+
+- The button opens a page with the `confirm:` text, the fields, the button that runs the action, and Cancel. It is a plain form: it needs no JavaScript and works from the keyboard. For a batch action the page carries the selection along.
+- A field is `name: :type`, or `name: { as:, label:, hint:, collection:, required: true }`, with the types a form field has.
+- The block gets a Hash with exactly the declared names, whatever was sent. Text is stripped, a field left empty is `nil`, and a `:boolean` field is `true` or `false`. A required field left empty brings the page back with an error.
+- What was filled in is written to the audit log with the action.
+- Over MCP, `list_resources` describes the fields under `action_fields`, and `run_action` and `run_batch_action` take them as `input`.
+- Not for `method: :get` actions, and not yet for a page's `action`.
+
 - **Optimistic locking.** For a model with a `lock_version` column, the edit form carries the version it was opened with. Saving over a change someone else made meanwhile is refused with a message, and what was typed stays in the form. Changes through the MCP server do not carry a version.
 - **Soft delete.** Wibawa does nothing with `deleted_at`: it lists every row and its delete button calls `destroy`. Add `scope :active, default: true`, and leave `:destroy` out of `actions`, where that is not what you want.
 - The spec suite runs on SQLite; `bundle exec rake postgres` runs the admin on PostgreSQL with UUID keys, and CI does both.
@@ -514,7 +534,7 @@ What this is not: an authorization server. There is no consent screen, client re
   config.components[:index_table] = "Admin::IndexTableComponent"
   ```
 
-  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
+  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
 
 ## Performance
 

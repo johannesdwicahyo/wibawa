@@ -239,4 +239,36 @@ RSpec.describe "Wibawa accessibility", type: :system do
     end
     expect(wide).to eq([])
   end
+
+  it "asks an action's fields on a page that passes axe and works from the keyboard, for one record and for a selection" do
+    seen = []
+    Wibawa.registry.fetch("orders").instance_eval do
+      member_action(:resolve, confirm: "You checked the records?", fields: { notes: :text, reason: { as: :select, collection: %w[paid void], required: true } }) { |order, input| seen << [ order.number, input ] and "Resolved" }
+      batch_action(:hold, confirm: true, fields: { notes: :text }) { |orders, input| seen << [ orders.count, input ] and "Held" }
+    end
+
+    visit "/admin/orders/#{order.id}"
+    click_link "Resolve"
+    expect(page).to have_text("You checked the records?")
+    expect(page).to have_no_css("html[aria-busy]") # Turbo has finished drawing
+    expect(violations).to eq([])
+    fill_in "Notes", with: "called the bank"
+    select "Paid", from: "Reason"
+    find_field("Reason").send_keys(:tab, :enter) # to the button that runs it, with no pointer
+    expect(page).to have_text("Resolved")
+
+    visit "/admin/orders"
+    all("[data-wb-select]").first(2).each(&:click)
+    within("[data-wb-batch-bar]") { click_button "Hold" }
+    expect(page).to have_text("2 selected") # Turbo drew the page the batch post answered with
+    expect(page).to have_field("Notes")
+    expect(page).to have_no_css("html[aria-busy]") # Turbo has finished drawing
+    expect(violations).to eq([])
+    fill_in "Notes", with: "later"
+    click_button "Hold"
+    expect(page).to have_text("Held")
+    expect(seen).to eq([ [ "A-1", { notes: "called the bank", reason: "paid" } ], [ 2, { notes: "later" } ] ])
+  ensure
+    Wibawa.load!
+  end
 end

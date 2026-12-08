@@ -30,6 +30,7 @@ module Wibawa
 
     RESOURCE = { resource: { type: "string", description: "Resource key from list_resources, e.g. \"orders\"" } }.freeze
     ID = { id: { type: %w[string integer], description: "Record id" } }.freeze
+    ACTION_INPUT = { type: "object", description: "Values for the fields the action asks for, by name (see action_fields in list_resources)" }.freeze
     ATTRIBUTES = { attributes: { type: "object", description: "Attribute values. Only the resource's writable_attributes are accepted; others are ignored." } }.freeze
 
     TOOLS = {
@@ -69,14 +70,15 @@ module Wibawa
       delete_record: { description: "Delete a record. This cannot be undone.", properties: RESOURCE.merge(ID), required: %w[resource id], write: true, destructive: true },
       run_action: {
         description: "Run one of the resource's actions (see list_resources) on a record.",
-        properties: RESOURCE.merge(ID, action: { type: "string", description: "Action name" }),
+        properties: RESOURCE.merge(ID, action: { type: "string", description: "Action name" }, input: ACTION_INPUT),
         required: %w[resource id action], write: true, destructive: true
       },
       run_batch_action: {
         description: "Run one of the resource's batch actions (see list_resources) on several records at once. Ids you may not see are skipped; `matched` says how many records it ran on.",
         properties: RESOURCE.merge(
           action: { type: "string", description: "Batch action name" },
-          ids: { type: "array", items: { type: %w[string integer] }, minItems: 1, maxItems: MAX_BATCH, description: "Record ids, at most #{MAX_BATCH} per call" }
+          ids: { type: "array", items: { type: %w[string integer] }, minItems: 1, maxItems: MAX_BATCH, description: "Record ids, at most #{MAX_BATCH} per call" },
+          input: ACTION_INPUT
         ),
         required: %w[resource action ids], write: true, destructive: true
       }
@@ -233,8 +235,10 @@ module Wibawa
         if Wibawa.config.mcp_write
           next info unless @scopes.allow?(r.key, write: true)
 
-        info.merge!(actions: r.member_actions.map(&:name), writable_attributes: r.permitted_attributes,
-                      batch_actions: r.batch_actions.select { |a| wibawa_authorized?(:"batch_#{a.name}", r.model) }.map(&:name))
+          batch = r.batch_actions.select { |a| wibawa_authorized?(:"batch_#{a.name}", r.model) }
+          info.merge!(actions: r.member_actions.map(&:name), writable_attributes: r.permitted_attributes, batch_actions: batch.map(&:name))
+          fields = action_fields(r.member_actions + batch)
+          info[:action_fields] = fields if fields.any? # what to send as `input` to run_action or run_batch_action
         end
         info
       end
@@ -307,8 +311,9 @@ module Wibawa
       action = resource.find_member_action(params[:action]) || raise(Wibawa::ResourceNotFound)
       record = find_record
       wibawa_authorize!(action.name, record)
-      result = instance_exec(record, &action.block)
-      wibawa_audit(action.name, record)
+      input = action_input(action)
+      result = instance_exec(record, input.to_h, &action.block)
+      wibawa_audit(action.name, record, input.given && { input: input.given })
       discard_browser_response
       { message: result.is_a?(String) ? result : "#{action.label} done.", record: detail(record) }
     end
@@ -317,9 +322,24 @@ module Wibawa
       ids = Array(params[:ids]).compact_blank
       raise ToolError, "Give between 1 and #{MAX_BATCH} ids." unless ids.size.between?(1, MAX_BATCH)
 
-      action, result, matched = run_batch_action(params[:action], ids)
+      action = resource.find_batch_action(params[:action]) || raise(Wibawa::ResourceNotFound)
+      wibawa_authorize!(:"batch_#{action.name}", model)
+      action, result, matched = run_batch_action(action.name, ids, action_input(action))
       discard_browser_response
       { message: result.is_a?(String) ? result : "#{action.label} done.", matched: matched }
+    end
+
+    # What the agent sent for an action's fields. A required one left out is a tool error.
+    def action_input(action)
+      input = Wibawa::ActionInput.new(action, params[:input])
+      input.complete? ? input : raise(ToolError, input.errors.full_messages.to_sentence)
+    end
+
+    # { "resolve" => { "notes" => { type: "text", required: false } } } for the actions that ask for input.
+    def action_fields(actions)
+      actions.select(&:fields?).to_h do |action|
+        [ action.name, action.fields.to_h { |field| [ field.name, { type: (field.as || :string).to_s, required: !!field.options[:required] } ] } ]
+      end
     end
 
     # An action written for the browser may redirect or render; the agent gets JSON instead.

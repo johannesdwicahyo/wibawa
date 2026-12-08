@@ -61,14 +61,15 @@ module Wibawa
 
     # Runs a batch action on the records among `ids` this user may see, and
     # returns [what the action's block returned, how many records that was].
-    def run_batch_action(name, ids)
+    # `input` is a Wibawa::ActionInput for an action declared with `fields:`.
+    def run_batch_action(name, ids, input = nil)
       action = resource.find_batch_action(name) || raise(Wibawa::ResourceNotFound)
       wibawa_authorize!(:"batch_#{action.name}", model)
 
       records = authorized_collection.where(model.primary_key => ids)
       matched = records.count
-      result = action.block ? instance_exec(records, &action.block) : batch_destroy(records)
-      wibawa_audit(:"batch_#{action.name}", nil, { ids: ids.first(Wibawa::AuditEntry::MAX_IDS), count: ids.size })
+      result = action.block ? instance_exec(records, input.to_h, &action.block) : batch_destroy(records)
+      wibawa_audit(:"batch_#{action.name}", nil, { ids: ids.first(Wibawa::AuditEntry::MAX_IDS), count: ids.size, input: input&.given }.compact)
       [ action, result, matched ]
     end
 

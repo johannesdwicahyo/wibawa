@@ -1,0 +1,27 @@
+<%= render wibawa_component(:page_header, Wibawa::PageHeaderComponent).new(title: title, breadcrumbs: breadcrumbs) %>
+
+<%= form_with model: input, scope: :input, url: form_url, method: http_method, class: "max-w-3xl" do |f| %>
+  <%= hidden_field_tag :confirmed, 1, id: nil %>
+  <% if batch? %>
+    <%= hidden_field_tag :batch_action, action.name, id: nil %>
+    <% ids.each do |id| %><%= hidden_field_tag "ids[]", id, id: nil %><% end %>
+  <% end %>
+  <% if input.errors.any? %>
+    <div role="alert" class="mb-6 rounded-control bg-danger/10 px-4 py-3 text-sm text-danger ring-1 ring-inset ring-danger/30">
+      <p class="font-medium"><%= t("wibawa.form.errors_heading", count: input.errors.count) %></p>
+    </div>
+  <% end %>
+
+  <div class="<%= card_class %> space-y-5 p-5 sm:p-6">
+    <% if batch? %><p class="text-sm font-medium text-ink"><%= ids.size %> <%= t("wibawa.selected") %></p><% end %>
+    <% if question %><p class="text-sm text-ink-2"><%= question %></p><% end %>
+    <% action.fields.each do |field| %>
+      <%= render wibawa_component(:field, Wibawa::FieldComponent).new(form: f, field: field, klass: input.class) %>
+    <% end %>
+  </div>
+
+  <div class="mt-6 flex items-center gap-3">
+    <%= f.button(action.label, type: "submit", class: wibawa_button_class(button_style)) %>
+    <%= link_to t("wibawa.cancel"), cancel_url, class: wibawa_button_class(:ghost) %>
+  </div>
+<% end %>
