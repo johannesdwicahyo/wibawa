@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-09)
 
 - Fixed: a required select (`required: true`, or a model presence validation) on a record that already had a value raised `include_blank cannot be false for a required field`
 
