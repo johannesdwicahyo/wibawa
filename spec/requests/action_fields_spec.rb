@@ -84,6 +84,21 @@ RSpec.describe "Wibawa actions that ask for input", type: :request do
     expect(entries.last.data).to include("count" => 2, "input" => { "urgent" => true })
   end
 
+  it "opens with each field's default, and uses it for a field that was not sent" do
+    log = seen
+    Wibawa.registry.fetch("orders").member_action(:notify, fields: { notify: { as: :boolean, default: true }, note: { as: :text, default: "Thanks" } }) do |_order, input|
+      log << input and nil
+    end
+
+    get "/admin/orders/#{order.id}/actions/notify"
+    expect(response.body).to match(/<input[^>]*type="checkbox"[^>]*checked="checked"[^>]*name="input\[notify\]"|<input[^>]*type="checkbox"[^>]*name="input\[notify\]"[^>]*checked="checked"/)
+    expect(response.body).to match(%r{<textarea[^>]*name="input\[note\]"[^>]*>\s*Thanks</textarea>})
+
+    post "/admin/orders/#{order.id}/actions/notify", params: { confirmed: 1, input: { notify: "0", note: "" } } # unticked and emptied on the page
+    post "/admin/orders/#{order.id}/actions/notify", params: { confirmed: 1 }                                  # left out entirely
+    expect(seen).to eq([ { notify: false, note: nil }, { notify: true, note: "Thanks" } ])
+  end
+
   it "leaves an action without fields as it was" do
     post "/admin/orders/#{order.id}/actions/pay"
     expect(response).to redirect_to("/admin/orders/#{order.id}")

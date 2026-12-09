@@ -3,7 +3,8 @@ require "active_model"
 module Wibawa
   # What was typed for an action declared with `fields:`. Only the declared
   # names are kept, whatever was sent. Text is stripped and a field left
-  # empty is nil; a :boolean field is true or false.
+  # empty is nil; a :boolean field is true or false. A field not sent at all
+  # takes its `default:` (so the page opens with it, and an MCP call may leave it out).
   class ActionInput
     include ActiveModel::Model # errors, and what a form builder asks of its object
 
@@ -13,7 +14,10 @@ module Wibawa
       sent = {} unless sent.is_a?(Hash)
       sent = sent.transform_keys(&:to_s)
       @fields = action.fields
-      @values = @fields.to_h { |field| [ field.name, clean(field, sent[field.name.to_s]) ] }
+      @values = @fields.to_h do |field|
+        value = sent.key?(field.name.to_s) ? sent[field.name.to_s] : field.options[:default]
+        [ field.name, clean(field, value) ]
+      end
     end
 
     # { notes: "…", reason: nil }: what the action's block is given.

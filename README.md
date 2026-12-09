@@ -179,7 +179,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. Call `refuse!("why")` when the action cannot go ahead: the reason is shown as an error (to an MCP agent too) and nothing goes in the audit log. Call it before changing anything. With `fields: { notes: :text }` the button opens a page that asks for them first, and the block gets them as a second argument: see [Actions that ask for input](#actions-that-ask-for-input). |
 | `actions :all, except: [...]` | Turn off CRUD actions for this resource. |
 | `includes *associations` | Extra eager loading (column associations are included automatically). |
-| `controller { def ... }` | Override `scoped_collection`, `find_record`, `build_record`, `record_params`, `after_save_path`. |
+| `controller { def ... }` | Override `scoped_collection`, `find_record`, `build_record`, `record_params`, `after_save_path`, `after_destroy_path`. |
 
 Column, panel and action blocks run in the view or controller, so `link_to`, `number_to_currency`, `redirect_to` and your own helpers all work.
 
@@ -201,7 +201,7 @@ end
 ```
 
 - The button opens a page with the `confirm:` text, the fields, the button that runs the action, and Cancel. It is a plain form: it needs no JavaScript and works from the keyboard. For a batch action the page carries the selection along.
-- A field is `name: :type`, or `name: { as:, label:, hint:, collection:, required: true }`, with the types a form field has.
+- A field is `name: :type`, or `name: { as:, label:, hint:, collection:, required: true, default: }`, with the types a form field has. `default:` is what the page opens with (`notify: { as: :boolean, default: true }` starts ticked), and what an MCP call that leaves the field out gets.
 - The block gets a Hash with exactly the declared names, whatever was sent. Text is stripped, a field left empty is `nil`, and a `:boolean` field is `true` or `false`. A required field left empty brings the page back with an error.
 - What was filled in is written to the audit log with the action.
 - Over MCP, `list_resources` describes the fields under `action_fields`, and `run_action` and `run_batch_action` take them as `input`.
@@ -236,7 +236,15 @@ config.authorization = :pundit          # or :action_policy
 config.authorize_with { |user, action, subject| user.admin? || action.in?(%i[index show]) }
 ```
 
-Actions checked: `index show new create edit update destroy export`, `batch_<name>` and each member action name. With Pundit or ActionPolicy, a missing policy method falls back sensibly (`batch_*` and member actions to `update?`, `export?` to `index?`), and the index uses your policy scope. Buttons and menu entries you can't use are hidden.
+When your app already has policies for its own users (a customer's `UserPolicy`), give the admin its own:
+
+```ruby
+config.policy_namespace = :admin        # User => Admin::UserPolicy, Order => Admin::OrderPolicy
+```
+
+Wibawa then looks only inside the namespace and never falls back to your app's `UserPolicy`: a model with no admin policy raises, as a model with no policy does without the setting. Wibawa's own subjects follow it too (`Admin::Wibawa::ReportPolicy`, `Admin::Wibawa::PagePolicy`). With Pundit, a namespaced policy holds its own `Scope`; with ActionPolicy, its own `relation_scope`.
+
+Actions checked: `index show new create edit update destroy export` , `batch_<name>` and each member action name. With Pundit or ActionPolicy, a missing policy method falls back sensibly (`batch_*` and member actions to `update?`, `export?` to `index?`), and the index uses your policy scope. Buttons and menu entries you can't use are hidden.
 
 ### A read-only panel
 

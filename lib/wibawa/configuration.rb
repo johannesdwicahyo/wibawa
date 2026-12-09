@@ -15,6 +15,11 @@ module Wibawa
     # `->(user, action, subject) { ... }`, or an adapter class.
     attr_accessor :authorization
 
+    # With :pundit or :action_policy: look policies up under this namespace, so
+    # the admin can have its own beside your app's. :admin finds Admin::UserPolicy
+    # for User, and never falls back to UserPolicy.
+    attr_accessor :policy_namespace
+
     # Directories holding resource files. Defaults to app/wibawa. To change it,
     # set Wibawa.config.load_paths in config/application.rb so it applies
     # before autoloading is set up.
@@ -107,6 +112,7 @@ module Wibawa
       @parent_controller = "ActionController::Base"
       @current_user = :current_user
       @authorization = nil
+      @policy_namespace = nil
       @authenticate = nil
       @load_paths = []
       @per_page = 50

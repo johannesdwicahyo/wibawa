@@ -124,6 +124,18 @@ it "shows active filters as chips that remove one filter and keep the rest" do
     expect(Order.exists?(order.id)).to be(false)
   end
 
+  it "goes back to the list after a delete, or where after_destroy_path says" do
+    delete "/admin/orders/#{Order.create!(number: "D-1", customer: customer).id}"
+    expect(response).to redirect_to("/admin/orders")
+
+    Wibawa.resource(Order) { controller { def after_destroy_path = resource_path(resource: "customers", id: record.customer_id) } }
+    delete "/admin/orders/#{Order.create!(number: "D-2", customer: customer).id}"
+    expect(response).to redirect_to("/admin/customers/#{customer.id}")
+    expect(Order.where(number: %w[D-1 D-2])).to be_empty
+  ensure
+    Wibawa.load!
+  end
+
   it "enforces authorization on every write" do
     Wibawa.config.authorize_with { |_user, action, _subject| %i[index show].include?(action) }
 

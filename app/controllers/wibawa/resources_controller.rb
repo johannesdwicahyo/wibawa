@@ -81,7 +81,7 @@ module Wibawa
 
       if record.destroy
         wibawa_audit(:destroy, record)
-        redirect_to resources_path(resource: resource.key), notice: t("wibawa.flash.destroyed", resource: resource.singular_label), status: :see_other
+        redirect_to after_destroy_path, notice: t("wibawa.flash.destroyed", resource: resource.singular_label), status: :see_other
       else
         redirect_back_or_to resource_path(resource: resource.key, id: record),
                             alert: record.errors.full_messages.to_sentence.presence || t("wibawa.flash.destroy_failed"),
@@ -209,6 +209,9 @@ module Wibawa
         resources_path(resource: resource.key)
       end
     end
+
+    # Where a deleted record's page sends you. `record` is the record just deleted.
+    def after_destroy_path = resources_path(resource: resource.key)
 
     # ---- Helpers -----------------------------------------------------------
 
