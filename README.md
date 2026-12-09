@@ -60,7 +60,13 @@ Wibawa.configure do |config|
 end
 ```
 
-The installer puts the mount line last in `config/routes.rb`. Keep it below any route of your own under the same path (a sign-in page at `/admin/login`, say): under its path the engine answers every URL.
+The installer puts the mount line last in `config/routes.rb`. Keep it below any route of your own under the same path (a sign-in page at `/admin/login`, say): under its path the engine answers every URL. If an engine of yours adds routes after your `routes.rb` is read, the mount line is no longer last; mount from the initializer instead, which runs after them:
+
+```ruby
+Rails.application.routes.append { mount Wibawa::Engine, at: "/admin" }
+```
+
+Wibawa's pages run inside the engine, so your app's route helpers need `main_app.` there: `redirect_to main_app.login_path` in `authenticate_with`, in a `parent_controller` of your own, or in a `controller do` block. Without it the helper is looked up among Wibawa's routes and raises.
 
 **Secure by default.** In development and test the admin is open, so `/admin` works right after the install. Everywhere else, Wibawa answers every request with 403 until `authenticate_with` is set, so a forgotten initializer cannot publish your data. If something else already guards the admin, say so instead of giving a block: `config.authenticate_with :parent_controller` (a `before_action` in your parent controller) or `config.authenticate_with :none` (a VPN, or basic auth in the proxy).
 
@@ -295,7 +301,7 @@ What it does not cover:
 - Reads. Agent calls that only read are not logged.
 - Changes to nested `has_many` rows are saved but only the parent's own attributes are listed.
 
-Values of attributes matching your app's `filter_parameters`, or that Wibawa already hides from forms (`digest`, `*_digest`, `*_token`, `*_secret`, `encrypted_*` and the like), are stored as `[FILTERED]`. The entry is written right after the change, not in the same transaction.
+Values of attributes matching your app's `filter_parameters`, or that Wibawa already hides from forms (`digest`, `*_digest`, `*_token`, `*_secret`, `encrypted_*` and the like), are stored as `[FILTERED]`. Rails' generated `filter_parameters` list includes `email` and `_key`, so a column or an action field named `owner_email` or `api_key` is filtered too; name an action field accordingly, or take the entry out of your list. The entry is written right after the change, not in the same transaction.
 
 ### PaperTrail and Audited
 

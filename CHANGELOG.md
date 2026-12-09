@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a required select (`required: true`, or a model presence validation) on a record that already had a value raised `include_blank cannot be false for a required field`
+
 ## 0.2.0 (2026-12-09)
 
 - `fields:` on `member_action` and `batch_action`: the action asks for input on a page of its own before it runs, the block gets it as a second argument, the audit log records it, and the MCP tools take it as `input`

@@ -201,9 +201,9 @@ module Wibawa
       value.is_a?(String) ? value : (value.nil? ? "" : JSON.pretty_generate(value))
     end
 
-    def blank_option
-      required? && !record.public_send(attribute).nil? ? false : t("wibawa.form.select_blank")
-    end
+    # Always offered: Rails refuses a required select without a blank first option,
+    # and the browser keeps a required one from being sent blank.
+    def blank_option = t("wibawa.form.select_blank")
 
     def select_options
       collection = field.options[:collection]
