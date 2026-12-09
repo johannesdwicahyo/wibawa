@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-09)
 
 - `fields:` on `member_action` and `batch_action`: the action asks for input on a page of its own before it runs, the block gets it as a second argument, the audit log records it, and the MCP tools take it as `input`
 - `required: true` on a form field marks it required without a model validation
