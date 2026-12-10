@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-10)
 
 - `config.policy_namespace = :admin`: Pundit and ActionPolicy look up `Admin::UserPolicy` instead of the app's `UserPolicy`, with no fallback
 - `after_destroy_path` in a resource's `controller do` block decides where deleting a record goes
