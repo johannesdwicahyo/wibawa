@@ -30,7 +30,7 @@ module Wibawa
     end
 
     def add_label
-      t("wibawa.form.add_nested", resource: child_class.model_name.human.downcase)
+      t("wibawa.form.add_nested", resource: Util.lowercase(child_class.model_name.human))
     end
 
     def children

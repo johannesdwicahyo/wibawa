@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Nine more interface languages: French, German, Spanish, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese
+
 ## 0.3.0 (2026-12-10)
 
 - `config.policy_namespace = :admin`: Pundit and ActionPolicy look up `Admin::UserPolicy` instead of the app's `UserPolicy`, with no fallback

@@ -123,20 +123,30 @@ RSpec.describe "README promises", type: :request do
     it_behaves_like "a policy adapter"
   end
 
-  describe "the Indonesian locale" do
-    around { |example| I18n.with_locale(:id, &example) }
+  (Dir["config/locales/*.yml"].map { |file| File.basename(file, ".yml") } - %w[en]).each do |locale|
+    describe "the #{locale} locale" do
+      around { |example| I18n.with_locale(locale, &example) }
 
-    # That it has every English key is checked for all locales in spec/unit/locales_spec.rb.
-    it "renders every kind of page without a missing translation" do
-      [ "/admin", "/admin/orders", "/admin/orders/#{order.id}", "/admin/orders/#{order.id}/edit", "/admin/orders/new", "/admin/orders/import",
-       "/admin/reports/orders_by_status", "/admin/pages/maintenance", "/admin/products/new" ].each do |path|
-        get path
-        expect(response).to have_http_status(:ok), path
-        expect(response.body).not_to match(/translation missing|Translation missing/i), path
+      # That it has every English key is checked for all locales in spec/unit/locales_spec.rb.
+      it "renders every kind of page without a missing translation" do
+        [ "/admin", "/admin/orders", "/admin/orders/#{order.id}", "/admin/orders/#{order.id}/edit", "/admin/orders/new", "/admin/orders/import",
+         "/admin/reports/orders_by_status", "/admin/pages/maintenance", "/admin/products/new" ].each do |path|
+          get path
+          expect(response).to have_http_status(:ok), path
+          expect(response.body).not_to match(/translation missing|Translation missing/i), path
+        end
+        expect(response.body).to include(%(lang="#{locale}"))
+        get "/admin/orders"
+        expect(response.body).to include(ERB::Util.html_escape(I18n.t("wibawa.export_csv")))
+        expect(response.body).not_to include("Export CSV")
       end
-      expect(response.body).to include('lang="id"')
-      get "/admin/orders"
-      expect(response.body).to include("Ekspor CSV")
+    end
+  end
+
+  it "keeps a German noun capitalised in the middle of a sentence" do
+    I18n.with_locale(:de) do
+      expect(Wibawa::Util.lowercase("Bestellungen")).to eq("Bestellungen")
+      expect(I18n.with_locale(:fr) { Wibawa::Util.lowercase("Commandes") }).to eq("commandes")
     end
   end
 

@@ -42,7 +42,7 @@ module Wibawa
     def batch_confirm(action)
       return nil if action.fields? || !action.confirm # an action with fields asks on its own page
 
-      action.confirm == true ? t("wibawa.confirm_batch", action: action.label.downcase) : action.confirm
+      action.confirm == true ? t("wibawa.confirm_batch", action: Util.lowercase(action.label)) : action.confirm
     end
 
     def numeric?(column)
@@ -116,7 +116,7 @@ module Wibawa
     end
 
     def empty_message
-      query.filtered? ? t("wibawa.empty_filtered", resource: resource.label.to_s.downcase) : t("wibawa.empty", resource: resource.label.to_s.downcase)
+      query.filtered? ? t("wibawa.empty_filtered", resource: Util.lowercase(resource.label)) : t("wibawa.empty", resource: Util.lowercase(resource.label))
     end
 
     def can_create?

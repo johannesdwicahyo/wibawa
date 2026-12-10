@@ -13,6 +13,10 @@ module Wibawa
          .tr("-", "_").downcase
     end
 
+    # A name in the middle of a sentence: "No orders yet". German keeps its nouns capitalised.
+    # ponytail: German is the one shipped locale that capitalises nouns; a key per locale when a second one does.
+    def lowercase(name) = I18n.locale.to_s.start_with?("de") ? name.to_s : name.to_s.downcase
+
     def pluralize(str)
       return str.pluralize if str.respond_to?(:pluralize)
 
