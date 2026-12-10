@@ -5,6 +5,7 @@
 - `config.policy_namespace = :admin`: Pundit and ActionPolicy look up `Admin::UserPolicy` instead of the app's `UserPolicy`, with no fallback
 - `after_destroy_path` in a resource's `controller do` block decides where deleting a record goes
 - `default:` on an action's fields: what its page opens with (a checkbox can start ticked), and what an MCP call that leaves the field out gets
+- `fields:` on a `Wibawa.page` action: its button opens a page that asks for them, and the block gets them
 
 ## 0.2.1 (2026-12-09)
 

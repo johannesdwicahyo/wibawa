@@ -11,6 +11,7 @@ Wibawa::Engine.routes.draw do
   # Only registered pages match, so a resource called "pages" keeps its own.
   constraints ->(request) { Wibawa.registry.page(request.path_parameters[:page]) } do
     get  "pages/:page",              to: "pages#show", as: :page
+    get  "pages/:page/:page_action", to: "pages#run"
     post "pages/:page/:page_action", to: "pages#run",  as: :page_action
   end
 
