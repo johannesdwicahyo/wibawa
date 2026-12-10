@@ -10,9 +10,18 @@ module Wibawa
 
     def run
       action = page.find_action(params[:page_action]) || raise(Wibawa::ResourceNotFound)
+      asking = action.fields? && request.get? # its button is a link to the page that asks for the fields
+      raise Wibawa::ResourceNotFound unless asking || request.post?
+
       wibawa_authorize!(action.name, page)
-      result = instance_exec(&action.block)
-      wibawa_audit(action.name)
+      @input = Wibawa::ActionInput.new(action, params[:input])
+      if asking || !@input.complete?
+        @action = action
+        return render(:action_input, status: asking ? :ok : :unprocessable_entity)
+      end
+
+      result = instance_exec(@input.to_h, &action.block) # a block without fields ignores the empty Hash
+      wibawa_audit(action.name, nil, @input.given && { input: @input.given })
       return if performed?
 
       message = result.is_a?(String) ? result : t("wibawa.flash.action_done", action: action.label)

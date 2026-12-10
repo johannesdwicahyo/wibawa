@@ -1,0 +1,2 @@
+<% content_for :title, @action.label %>
+<%= render wibawa_component(:action_input_page, Wibawa::ActionInputPageComponent).new(page: page, action: @action, input: @input) %>

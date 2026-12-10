@@ -205,7 +205,8 @@ end
 - The block gets a Hash with exactly the declared names, whatever was sent. Text is stripped, a field left empty is `nil`, and a `:boolean` field is `true` or `false`. A required field left empty brings the page back with an error.
 - What was filled in is written to the audit log with the action.
 - Over MCP, `list_resources` describes the fields under `action_fields`, and `run_action` and `run_batch_action` take them as `input`.
-- Not for `method: :get` actions, and not yet for a page's `action`.
+- A `Wibawa.page` action takes `fields:` too, and its block gets the Hash: `action :rebalance, fields: { note: :text } do |input| ... end`.
+- Not for `method: :get` actions.
 
 - **Optimistic locking.** For a model with a `lock_version` column, the edit form carries the version it was opened with. Saving over a change someone else made meanwhile is refused with a message, and what was typed stays in the form. Changes through the MCP server do not carry a version.
 - **Soft delete.** Wibawa does nothing with `deleted_at`: it lists every row and its delete button calls `destroy`. Add `scope :active, default: true`, and leave `:destroy` out of `actions`, where that is not what you want.

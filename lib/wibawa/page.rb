@@ -48,9 +48,11 @@ module Wibawa
     end
 
     # A button in the page header. The block runs in the controller on POST;
-    # return a string to use it as the flash message.
-    def action(name, label: nil, confirm: nil, destructive: false, &block)
-      @actions << Action.new(name.to_sym, { label: label, confirm: confirm, destructive: destructive }.compact, block)
+    # return a string to use it as the flash message. With `fields:` (as on a
+    # member action) the button opens a page that asks for them, and the block
+    # gets them: `action :rebalance, fields: { note: :text } do |input| ... end`.
+    def action(name, label: nil, confirm: nil, destructive: false, fields: nil, &block)
+      @actions << Action.new(name.to_sym, { label: label, confirm: confirm, destructive: destructive, fields: fields }.compact, block)
     end
 
     def find_action(name) = actions.find { |action| action.name.to_s == name.to_s }

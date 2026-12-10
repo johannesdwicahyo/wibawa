@@ -13,7 +13,7 @@ module Wibawa
 
     def actions
       page.actions.select { |action| wibawa_authorized?(action.name, page) }.map do |action|
-        { label: action.label, icon: "bolt", method: :post, confirm: action.confirm, style: action.destructive? ? :danger : :secondary,
+        { label: action.label, icon: "bolt", method: (:post unless action.fields?), confirm: action.confirm, style: action.destructive? ? :danger : :secondary,
           url: helpers.page_action_path(page: page.key, page_action: action.name) }
       end
     end
