@@ -80,16 +80,29 @@ Let people change Wibawa without forking it.
 - [x] Field and column type registry (`Wibawa.field_type :color_swatch, …`)
 - [x] Component override guide with a worked example per component
 - [x] A translation completeness check in CI
-- [ ] More locales
-- [ ] Docs site
+- [ ] More locales: the ten that ActiveAdmin, Avo, Administrate and Madmin most often ship, beyond `en` and `id`: `fr`, `ja`, `pt-BR` (in all four), then `de`, `es`, `zh-CN`, `ko`, `ru`, `it`, `ar` (in three). `ar` needs right-to-left layout
+- [ ] Docs site, served by the hosted demo app (one Wokku app for both)
 
 **Exit:** two third-party extensions exist that needed no monkey patches.
 
-## M4 · 1.0, stability
+## M4 · 0.4, more views and bigger tables
+
+Other ways to look at a resource, and lists that stay fast at millions of rows.
+
+- [ ] Kanban view: records as cards in columns by a status or enum, drag a card to change it (through the same authorization and audit log)
+- [ ] Calendar view: records placed on a month or week by a date or datetime column
+- [ ] Gallery view: a card grid for records with an image *(candidate)*
+- [ ] Map view for records with coordinates *(candidate)*
+- [ ] Large tables: skip the total count (`countless`), next/previous paging only
+- [ ] Large tables: keyset pagination on the primary key instead of OFFSET, and an estimated count on PostgreSQL
+- [ ] Hosted demo on Wokku: the seeded demo app, reset daily, with the docs site beside it
+
+**Exit:** the hosted demo shows every view on a table of a million rows, and its index pages answer in under 200 ms.
+
+## M5 · 1.0, stability
 
 - [ ] Freeze the DSL and the component API; semantic versioning from here
 - [ ] Upgrade guide from 0.x, deprecation warnings for anything removed
-- [ ] Hosted demo
 - [x] Published benchmark against ActiveAdmin and Administrate (index page at 50, 500 rows)
 - [x] Slim the index row's HTML: the benchmark found it two to three times the size of the others
 
