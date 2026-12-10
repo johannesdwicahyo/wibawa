@@ -28,6 +28,7 @@ Wibawa.configure do |config|
   # Per-action authorization: nil (allow all), :pundit, :action_policy,
   # or a proc: ->(user, action, subject) { user.admin? || action.in?(%i[index show]) }
   # config.authorization = :pundit
+  # config.policy_namespace = :admin   # Admin::UserPolicy, beside your app's own UserPolicy
 
   # Sign-out link in the sidebar.
   # config.logout_path = -> { main_app.session_path }

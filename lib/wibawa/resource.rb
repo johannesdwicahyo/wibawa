@@ -151,7 +151,7 @@ module Wibawa
     #   member_action :resolve, confirm: "You checked the records?", fields: { notes: :text } do |ticket, input|
     #     ticket.resolve!(input[:notes])   # a String, or nil when left empty
     #   end
-    # A field is `name: :type` or `name: { as:, label:, hint:, collection:, required: true }`.
+    # A field is `name: :type` or `name: { as:, label:, hint:, collection:, required: true, default: }`.
     # Its button opens a page with the question, the fields and the button that runs it.
     def member_action(name, method: :post, label: nil, confirm: nil, destructive: false, fields: nil, &block)
       raise Error, "member_action :#{name} has fields:, so it cannot use method: :get" if fields.present? && method.to_sym == :get
