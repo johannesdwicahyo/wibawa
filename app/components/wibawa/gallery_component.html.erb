@@ -1,0 +1,31 @@
+<% if records.empty? %>
+  <p class="<%= card_class %> px-5 py-10 text-center text-sm text-ink-2"><%= empty_message %></p>
+<% else %>
+  <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-wb-gallery>
+    <% records.each do |record| %>
+      <% url = record_url(record) %>
+      <li class="<%= card_class %> relative overflow-hidden">
+        <div class="aspect-square bg-surface-2">
+          <% if (src = image_src(record)) %>
+            <%= image_tag src, alt: "", loading: "lazy", class: "size-full object-cover" %>
+          <% else %>
+            <div class="grid size-full place-items-center text-ink-3"><%= icon("file", size: "size-8") %></div>
+          <% end %>
+        </div>
+        <div class="p-3 text-sm">
+          <p class="truncate font-medium text-ink">
+            <%# The link covers the whole card, so the picture opens the record too. %>
+            <%= url ? link_to(name(record), url, class: "after:absolute after:inset-0 hover:underline underline-offset-4") : name(record) %>
+          </p>
+          <% if card_columns.any? %>
+            <dl class="relative mt-1 space-y-0.5 text-xs text-ink-2">
+              <% card_columns.each do |column| %>
+                <div class="flex justify-between gap-2"><dt><%= label(column) %></dt><dd class="min-w-0 truncate text-ink"><%= card_value(record, column) %></dd></div>
+              <% end %>
+            </dl>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

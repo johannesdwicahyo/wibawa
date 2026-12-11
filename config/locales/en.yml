@@ -77,6 +77,7 @@ en:
       table: "Table"
       kanban: "Board"
       calendar: "Calendar"
+      gallery: "Gallery"
     calendar:
       months: "Months"
       previous: "Previous month"

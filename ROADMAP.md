@@ -91,7 +91,7 @@ Other ways to look at a resource, and lists that stay fast at millions of rows.
 
 - [x] Kanban view: records as cards in columns by a status or enum, drag a card to change it (through the same authorization and audit log)
 - [x] Calendar view: records placed on a month or week by a date or datetime column
-- [ ] Gallery view: a card grid for records with an image *(candidate)*
+- [x] Gallery view: a card grid for records with an image
 - [ ] Map view for records with coordinates *(candidate)*
 - [ ] Large tables: skip the total count (`countless`), next/previous paging only
 - [ ] Large tables: keyset pagination on the primary key instead of OFFSET, and an estimated count on PostgreSQL

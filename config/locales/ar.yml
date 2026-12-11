@@ -81,6 +81,7 @@ ar:
       table: "جدول"
       kanban: "لوحة"
       calendar: "التقويم"
+      gallery: "معرض"
     calendar:
       months: "الأشهر"
       previous: "الشهر السابق"

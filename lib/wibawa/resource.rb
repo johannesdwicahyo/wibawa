@@ -37,6 +37,7 @@ module Wibawa
       @index = nil
       @kanban = nil
       @calendar = nil
+      @gallery = nil
       @show = nil
       @form = nil
       @csv = nil
@@ -117,8 +118,17 @@ module Wibawa
 
     def calendar_field = @calendar
 
+    # The list as a grid of cards with a picture, paged like the table:
+    #   gallery :photo                       # an Active Storage attachment, or a column holding an image URL
+    #   gallery :photo, card: [:price]
+    def gallery(field, card: nil)
+      @gallery = { field: field.to_sym, card: Array(card).map(&:to_sym) }
+    end
+
+    def gallery_options = @gallery
+
     # The ways the list can be shown; the first is the default.
-    def displays = [ :table, (:kanban if @kanban), (:calendar if @calendar) ].compact
+    def displays = [ :table, (:kanban if @kanban), (:calendar if @calendar), (:gallery if @gallery) ].compact
 
     def display(name) = displays.find { |display| display.to_s == name.to_s } || displays.first
 

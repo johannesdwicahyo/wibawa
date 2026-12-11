@@ -77,6 +77,7 @@ fr:
       table: "Tableau"
       kanban: "Kanban"
       calendar: "Calendrier"
+      gallery: "Galerie"
     calendar:
       months: "Mois"
       previous: "Mois précédent"

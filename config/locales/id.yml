@@ -77,6 +77,7 @@ id:
       table: "Tabel"
       kanban: "Papan"
       calendar: "Kalender"
+      gallery: "Galeri"
     calendar:
       months: "Bulan"
       previous: "Bulan sebelumnya"

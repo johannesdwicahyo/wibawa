@@ -76,6 +76,7 @@ ko:
       table: "표"
       kanban: "보드"
       calendar: "캘린더"
+      gallery: "갤러리"
     calendar:
       months: "월"
       previous: "이전 달"
