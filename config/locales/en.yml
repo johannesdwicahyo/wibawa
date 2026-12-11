@@ -72,6 +72,16 @@ en:
       record: "Record"
       changes: "Changes"
       history: "History"
+    display:
+      label: "Show as"
+      table: "Table"
+      kanban: "Board"
+    kanban:
+      move: "Move to"
+      move_record: "Move %{name} to"
+      empty: "Nothing here."
+      more: "See all in the table"
+      first: "The first %{count} only"
     views: "Views"
     save: "Save"
     no_views: "No saved views yet."

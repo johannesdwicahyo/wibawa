@@ -89,7 +89,7 @@ Let people change Wibawa without forking it.
 
 Other ways to look at a resource, and lists that stay fast at millions of rows.
 
-- [ ] Kanban view: records as cards in columns by a status or enum, drag a card to change it (through the same authorization and audit log)
+- [x] Kanban view: records as cards in columns by a status or enum, drag a card to change it (through the same authorization and audit log)
 - [ ] Calendar view: records placed on a month or week by a date or datetime column
 - [ ] Gallery view: a card grid for records with an image *(candidate)*
 - [ ] Map view for records with coordinates *(candidate)*

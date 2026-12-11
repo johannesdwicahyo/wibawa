@@ -4,11 +4,11 @@ module Wibawa
   # are mixed into the controller instance for that request.
   class ResourcesController < ApplicationController
     before_action :load_resource
-    before_action :load_record, only: %i[show edit update destroy member]
+    before_action :load_record, only: %i[show edit update destroy member move]
 
-    helper_method :resource, :record, :query, :page
+    helper_method :resource, :record, :query, :page, :display
 
-    attr_reader :resource, :record, :query, :page
+    attr_reader :resource, :record, :query, :page, :display
 
     def index
       ensure_action!(:index)
@@ -23,14 +23,17 @@ module Wibawa
           return redirect_to(url)
         end
         @query = Wibawa::Query.new(resource, authorized_collection, params, related: wibawa_related)
+        @display = resource.display(params[:view])
+        return unless @display == :table # the other displays query per column, day or card
+
         options = resource.index_options
-keyset = options[:paging] == :keyset && @query.keyset_order
-@page = if keyset
-  Wibawa::KeysetPaginator.new(@query.relation, per_page: per_page, count: options[:count], key: keyset[0], descending: keyset[1],
-                                               after: params[:after], before: params[:before])
-else
-  Wibawa::Paginator.new(@query.relation, page: params[:page], per_page: per_page, count: options[:count])
-end
+        keyset = options[:paging] == :keyset && @query.keyset_order
+        @page = if keyset
+          Wibawa::KeysetPaginator.new(@query.relation, per_page: per_page, count: options[:count], key: keyset[0], descending: keyset[1],
+                                                       after: params[:after], before: params[:before])
+        else
+          Wibawa::Paginator.new(@query.relation, page: params[:page], per_page: per_page, count: options[:count])
+        end
       end
     end
 
@@ -79,6 +82,24 @@ end
         # Someone saved this record after the form was opened. What was typed stays in the form.
         record.errors.add(:base, t("wibawa.flash.stale"))
         render :edit, status: :conflict
+    end
+
+    # A card moved to another column of the board: an update of that one field.
+    def move
+      ensure_action!(:update)
+      board = resource.board
+      raise Wibawa::ResourceNotFound unless board && board.values(model).include?(params[:value].to_s) &&
+                                            resource.permitted_attributes.map(&:to_s).include?(board.field.to_s)
+
+      wibawa_authorize!(:update, record)
+      rejected = wibawa_assign(record, { board.field.to_s => params[:value].to_s })
+      back = resources_path(resource: resource.key, view: :kanban)
+      if wibawa_save(record, rejected)
+        wibawa_audit(:update, record, record.saved_changes)
+        redirect_back_or_to back, notice: t("wibawa.flash.updated", resource: resource.singular_label), status: :see_other
+      else
+        redirect_back_or_to back, alert: record.errors.full_messages.to_sentence, status: :see_other
+      end
     end
 
     def destroy

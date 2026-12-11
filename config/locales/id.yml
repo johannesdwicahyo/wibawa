@@ -72,6 +72,16 @@ id:
       record: "Data"
       changes: "Perubahan"
       history: "Riwayat"
+    display:
+      label: "Tampilkan sebagai"
+      table: "Tabel"
+      kanban: "Papan"
+    kanban:
+      move: "Pindah ke"
+      move_record: "Pindahkan %{name} ke"
+      empty: "Belum ada apa-apa."
+      more: "Lihat semua di tabel"
+      first: "Hanya %{count} pertama"
     views: "Tampilan"
     save: "Simpan"
     no_views: "Belum ada tampilan tersimpan."

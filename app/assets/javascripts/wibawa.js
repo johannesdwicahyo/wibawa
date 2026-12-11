@@ -420,6 +420,35 @@ const scheduleReload = () => {
 document.addEventListener("turbo:load", scheduleReload)
 document.addEventListener("turbo:morph", scheduleReload)
 
+// ---- Kanban ------------------------------------------------------------------
+// A card dropped on another column sets its "Move to" select and submits it,
+// so a drag is the same request as the keyboard path.
+
+let draggedCard = null
+document.addEventListener("dragstart", (event) => {
+  draggedCard = event.target.closest?.("[data-wb-card]")
+  if (!draggedCard) return
+  event.dataTransfer.effectAllowed = "move"
+  draggedCard.style.opacity = "0.5"
+})
+document.addEventListener("dragend", () => {
+  if (draggedCard) draggedCard.style.opacity = ""
+  draggedCard = null
+})
+document.addEventListener("dragover", (event) => {
+  if (draggedCard && event.target.closest?.("[data-wb-column]")) event.preventDefault()
+})
+document.addEventListener("drop", (event) => {
+  const column = event.target.closest?.("[data-wb-column]")
+  const select = draggedCard?.querySelector("[data-wb-move]")
+  if (!column || !select) return
+  event.preventDefault()
+  if (select.value === column.dataset.wbColumn) return
+  select.value = column.dataset.wbColumn
+  column.querySelector("ol").append(draggedCard)
+  select.form.requestSubmit()
+})
+
 // ---- Delegated events ------------------------------------------------------
 
 document.addEventListener("click", (event) => {

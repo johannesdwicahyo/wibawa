@@ -7,6 +7,7 @@
     <input type="hidden" name="sort" value="<%= query.params[:sort] %>">
     <input type="hidden" name="direction" value="<%= query.params[:direction] %>">
   <% end %>
+  <% if display != resource.displays.first %><input type="hidden" name="view" value="<%= display %>"><% end %>
   <% if query.params[:per_page].present? %><input type="hidden" name="per_page" value="<%= query.params[:per_page] %>"><% end %>
 </form>
 
@@ -14,7 +15,7 @@
   <%= render wibawa_component(:scopes, Wibawa::ScopesComponent).new(resource: resource, query: query) %>
 <% end %>
 
-<% if search? || filters? || saved_views? %>
+<% if search? || filters? || saved_views? || switcher? %>
   <div class="relative mb-4 flex flex-wrap items-center gap-2">
     <% if search? %>
       <label class="relative block min-w-0 flex-1 sm:max-w-sm">
@@ -34,8 +35,20 @@
     <% if query.filtered? %>
       <%= link_to t("wibawa.clear_filters"), clear_url, class: wibawa_button_class(:ghost) %>
     <% end %>
+    <% if switcher? %>
+      <nav aria-label="<%= t("wibawa.display.label") %>" class="ms-auto inline-flex rounded-control bg-surface-2 p-0.5 ring-1 ring-line">
+        <% resource.displays.each do |name| %>
+          <%= link_to t("wibawa.display.#{name}"), display_url(name), "aria-current": (name == display ? "page" : nil),
+                class: class_names("rounded-control px-3 py-1 text-sm font-medium", name == display ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-2 hover:text-ink") %>
+        <% end %>
+      </nav>
+    <% end %>
   </div>
 <% end %>
 
-<%= render wibawa_component(:index_table, Wibawa::IndexTableComponent).new(resource: resource, records: page.records, query: query) %>
-<%= render wibawa_component(:pagination, Wibawa::PaginationComponent).new(page: page, form_id: form_id) %>
+<% if display == :kanban %>
+  <%= render wibawa_component(:kanban, Wibawa::KanbanComponent).new(resource: resource, query: query) %>
+<% else %>
+  <%= render wibawa_component(:index_table, Wibawa::IndexTableComponent).new(resource: resource, records: page.records, query: query) %>
+  <%= render wibawa_component(:pagination, Wibawa::PaginationComponent).new(page: page, form_id: form_id) %>
+<% end %>

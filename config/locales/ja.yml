@@ -71,6 +71,16 @@ ja:
       record: "レコード"
       changes: "変更内容"
       history: "履歴"
+    display:
+      label: "表示形式"
+      table: "表"
+      kanban: "ボード"
+    kanban:
+      move: "移動先"
+      move_record: "%{name}の移動先"
+      empty: "まだありません。"
+      more: "表ですべて表示"
+      first: "最初の%{count}件のみ"
     views: "ビュー"
     save: "保存"
     no_views: "保存されたビューはまだありません。"

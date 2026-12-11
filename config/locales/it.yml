@@ -72,6 +72,16 @@ it:
       record: "Record"
       changes: "Modifiche"
       history: "Cronologia"
+    display:
+      label: "Mostra come"
+      table: "Tabella"
+      kanban: "Bacheca"
+    kanban:
+      move: "Sposta in"
+      move_record: "Sposta %{name} in"
+      empty: "Non c’è niente qui."
+      more: "Vedi tutto nella tabella"
+      first: "Solo i primi %{count}"
     views: "Viste"
     save: "Salva"
     no_views: "Nessuna vista salvata."

@@ -71,6 +71,16 @@ zh-CN:
       record: "记录"
       changes: "变更"
       history: "历史"
+    display:
+      label: "显示为"
+      table: "表格"
+      kanban: "看板"
+    kanban:
+      move: "移动到"
+      move_record: "将 %{name} 移动到"
+      empty: "暂无内容。"
+      more: "在表格中查看全部"
+      first: "仅显示前 %{count} 项"
     views: "视图"
     save: "保存"
     no_views: "暂无已保存的视图。"

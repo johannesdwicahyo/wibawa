@@ -72,6 +72,16 @@ pt-BR:
       record: "Registro"
       changes: "Alterações"
       history: "Histórico"
+    display:
+      label: "Mostrar como"
+      table: "Tabela"
+      kanban: "Quadro"
+    kanban:
+      move: "Mover para"
+      move_record: "Mover %{name} para"
+      empty: "Nada aqui."
+      more: "Ver tudo na tabela"
+      first: "Apenas os primeiros %{count}"
     views: "Visualizações"
     save: "Salvar"
     no_views: "Nenhuma visualização salva ainda."

@@ -35,6 +35,7 @@ Wibawa::Engine.routes.draw do
     put    ":id",                     to: "resources#update"
     delete ":id",                     to: "resources#destroy"
     get    ":id/edit",                to: "resources#edit",    as: :edit_resource
+    patch  ":id/move",                to: "resources#move",    as: :move_resource
     match  ":id/actions/:member_action", to: "resources#member", as: :member_action_resource,
                                          via: %i[get post patch put delete]
   end

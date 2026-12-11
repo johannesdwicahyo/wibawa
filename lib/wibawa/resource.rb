@@ -35,6 +35,7 @@ module Wibawa
       @menu_options = {}
       actions(*Wibawa.config.default_actions) # the panel's default; `actions` in the block replaces it
       @index = nil
+      @kanban = nil
       @show = nil
       @form = nil
       @csv = nil
@@ -100,6 +101,21 @@ module Wibawa
       @index = IndexBuilder.new(per_page: per_page, sort: sort, count: count, density: density, paging: paging)
       @index.instance_eval(&block) if block
     end
+
+    # The list as a board, one column per value, beside the table:
+    #   kanban :status                                        # an enum: its values, in order
+    #   kanban :stage, columns: %w[new won lost], card: [:customer, :total], limit: 50
+    # Moving a card is an update of that one field, under the same authorization and audit log.
+    def kanban(field, columns: nil, card: nil, limit: nil)
+      @kanban = Kanban.new(field.to_sym, { columns: columns, card: card, limit: limit }.compact)
+    end
+
+    def board = @kanban
+
+    # The ways the list can be shown; the first is the default.
+    def displays = [ :table, (:kanban if @kanban) ].compact
+
+    def display(name) = displays.find { |display| display.to_s == name.to_s } || displays.first
 
     def show(&block)
       @show = ShowBuilder.new
