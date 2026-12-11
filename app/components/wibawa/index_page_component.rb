@@ -2,13 +2,22 @@ module Wibawa
   class IndexPageComponent < BaseComponent
     FORM_ID = "wb-index-form".freeze
 
-    def initialize(resource:, query:, page:)
+    def initialize(resource:, query:, page:, display: :table)
       @resource = resource
       @query = query
       @page = page
+      @display = display
     end
 
-    attr_reader :resource, :query, :page
+    attr_reader :resource, :query, :page, :display
+
+    def switcher? = resource.displays.size > 1
+
+    # The same list (search, filters, scope) in another display; the default one has no `view`.
+    def display_url(name)
+      view = name == resource.displays.first ? {} : { view: name }
+      resources_path(resource: resource.key, **preserved_params("page", "view").symbolize_keys, **view)
+    end
 
     def header_actions
       list = []
@@ -35,6 +44,7 @@ module Wibawa
     def clear_url
       params = {}
       params[:scope] = query.params[:scope] if query.params[:scope].present?
+      params[:view] = display if display != resource.displays.first
       resources_path(resource: resource.key, **params)
     end
   end

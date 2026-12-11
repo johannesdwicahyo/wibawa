@@ -72,6 +72,16 @@ de:
       record: "Datensatz"
       changes: "Änderungen"
       history: "Verlauf"
+    display:
+      label: "Anzeigen als"
+      table: "Tabelle"
+      kanban: "Board"
+    kanban:
+      move: "Verschieben nach"
+      move_record: "%{name} verschieben nach"
+      empty: "Hier ist nichts."
+      more: "Alle in der Tabelle ansehen"
+      first: "Nur die ersten %{count}"
     views: "Ansichten"
     save: "Speichern"
     no_views: "Noch keine gespeicherten Ansichten."

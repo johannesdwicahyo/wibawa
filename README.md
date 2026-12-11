@@ -168,6 +168,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `scope name, lambda = nil, default:, label:, count:` | Tabs above the table. Without a lambda, calls the model scope of that name. |
 | `search *fields` | The search box. Dotted names (`"customer.name"`) search through an association. |
 | `filter name, as:, collection:, on:, apply:` | `:string`, `:select`, `:boolean`, `:date_range`, `:number_range`, `:search` (with `on:`). Inferred when omitted. |
+| `kanban field, columns:, card:, limit:` | The list as a board beside the table. See [Kanban](#kanban). |
 | `index per_page:, sort:, count:, density:` | `count: false` skips `COUNT(*)` on huge tables. `density: :compact` gives 32 px rows. |
 | `column name, as:, label:, sortable:, link:, &block` | Formats: `:money`, `:cents` (money stored as an integer of hundredths: `total_cents` 1500000 shows as 15,000.00, under the label "Total"), `:badge`, `:boolean`, `:date`, `:datetime`, `:time_ago`, `:number`, `:percentage`, `:email`, `:url`, `:image`, `:text`, `:json`, `:tags`. |
 | `actions only:, &block` | Row buttons. The block adds your own links. |
@@ -334,6 +335,22 @@ A view belongs to the user who saved it (`config.current_user`). The pencil besi
 - **Open by default** makes the index page open on that view when the user arrives from elsewhere. Clearing the filters on the page still shows the whole list. A default is personal: one per user and resource.
 
 If the admin has no signed-in user, views are shared by everyone. A saved view is only a remembered URL, so it can never show more than the index page itself would.
+
+## Kanban
+
+```ruby
+Wibawa.resource Order do
+  kanban :status                                   # an enum: one column per value, in its order
+  # kanban :stage, columns: %w[lead won lost], card: [:customer, :total], limit: 50
+end
+```
+
+A **Table | Board** switch appears above the list. The board has one column per value, and its cards are in the list's order. Search, filters and the scope apply to it as they do to the table, and a saved view remembers which one was open.
+
+- **Moving a card** is an update of that one field. It needs the update permission on that record, the field must be in the resource's form, and the audit log records it like any other change. Drag a card to another column, or use the "Move to" menu on each card, which works from the keyboard and on phones.
+- **A card** shows the record's name, linked to its page, and the fields in `card:`. Without `card:`, it shows the list's first few columns.
+- **A column** shows its first `limit` cards, 50 by default. When there are more, "See all in the table" opens the table narrowed to that column, if the resource has a `filter` on the field.
+- Columns come from the enum, or from `columns:` for any other column.
 
 ## Command palette
 
@@ -549,7 +566,7 @@ What this is not: an authorization server. There is no consent screen, client re
   config.components[:index_table] = "Admin::IndexTableComponent"
   ```
 
-  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
+  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `kanban`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
 
 ## Performance
 

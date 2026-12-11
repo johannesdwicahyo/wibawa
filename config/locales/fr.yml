@@ -72,6 +72,16 @@ fr:
       record: "Enregistrement"
       changes: "Modifications"
       history: "Historique"
+    display:
+      label: "Afficher en"
+      table: "Tableau"
+      kanban: "Kanban"
+    kanban:
+      move: "Déplacer vers"
+      move_record: "Déplacer %{name} vers"
+      empty: "Rien ici."
+      more: "Tout voir dans le tableau"
+      first: "Les %{count} premiers seulement"
     views: "Vues"
     save: "Enregistrer"
     no_views: "Aucune vue enregistrée pour l’instant."

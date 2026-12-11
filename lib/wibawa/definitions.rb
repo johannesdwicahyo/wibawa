@@ -42,6 +42,20 @@ module Wibawa
     end
   end
 
+# `kanban :status`: a board with one column per value of `field`.
+Kanban = Struct.new(:field, :options) do
+  def limit = options[:limit] || 50
+  def card = Array(options[:card]).map(&:to_sym)
+
+  # The columns, in order: `columns:` as given, or the enum's values.
+  def values(model)
+    return options[:columns].map(&:to_s) if options[:columns]
+    return model.defined_enums[field.to_s].keys if model.respond_to?(:defined_enums) && model.defined_enums.key?(field.to_s)
+
+    raise Error, "kanban :#{field} needs an enum, or columns: [...]"
+  end
+end
+
   # kind is :field, :has_many or :section. children holds nested items.
   Field = Struct.new(:kind, :name, :options, :children) do
     def as = options[:as]

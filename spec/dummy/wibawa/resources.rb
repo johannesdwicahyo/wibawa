@@ -19,6 +19,7 @@ Wibawa.resource Order do
   filter "line_items.product"
   filter "line_items.position"
   filter "customer.name", label: "Customer name"
+  kanban :status, card: [ :customer, :total ]
 
   form do
     field :number

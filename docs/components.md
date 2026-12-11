@@ -210,6 +210,25 @@ end
 
 For one resource, `index density: :compact` does the same without an override. To colour or mark whole rows you need the template: generate without `--no-template` and edit the `<tr>`. If you copy it, keep the small form with the id `wb-row-form` and the icon sprite above the table: every row's delete button submits that form, and every row icon points at that sprite.
 
+### kanban
+
+The board an index page shows instead of the table when the resource has `kanban` and the board is chosen: one column per value, its cards, and each card's "Move to" menu.
+
+Receives: `resource:`, `query:`. Worth overriding: `cards(value)`, `card_columns`, `heading(value)`, `movable?(record)`, `more_url(value)`.
+
+Example: cards that show only the record's name.
+
+```ruby
+# app/components/admin/kanban_component.rb
+module Admin
+  class KanbanComponent < Wibawa::KanbanComponent
+    def card_columns = []
+  end
+end
+```
+
+If you copy the template, keep `data-wb-board`, `data-wb-column` on each column, `data-wb-card` on a card that can move and `data-wb-move` on its select: a drop sets that select and submits its form.
+
 ### pagination
 
 The bar under a table: the "1 to 50 of 240" summary, the page size and the previous and next links. Reports use it too.

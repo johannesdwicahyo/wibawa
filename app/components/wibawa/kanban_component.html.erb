@@ -1,0 +1,41 @@
+<div class="-mx-1 flex gap-4 overflow-x-auto px-1 pb-2" data-wb-board>
+  <% values.each do |value| %>
+    <% records, more = cards(value) %>
+    <section class="flex w-72 shrink-0 flex-col rounded-card bg-surface-2 p-2 ring-1 ring-line" data-wb-column="<%= value %>" aria-label="<%= Wibawa::Util.humanize(value) %>">
+      <h2 class="flex items-center justify-between px-2 pb-2 pt-1 text-sm font-semibold text-ink">
+        <%= heading(value) %>
+        <span class="text-xs font-normal tabular-nums text-ink-2"><%= more ? "#{records.size}+" : records.size %></span>
+      </h2>
+      <ol class="flex min-h-16 flex-col gap-2">
+        <% records.each do |record| %>
+          <li class="rounded-control bg-surface p-3 text-sm shadow-sm ring-1 ring-line" <%= "draggable=true data-wb-card" if movable?(record) %>>
+            <% url = card_url(record) %>
+            <p class="font-medium text-ink"><%= url ? link_to(presenter.display_name(record), url, class: "hover:underline underline-offset-4") : presenter.display_name(record) %></p>
+            <% if card_columns.any? %>
+              <dl class="mt-2 space-y-1 text-xs text-ink-2">
+                <% card_columns.each do |column| %>
+                  <div class="flex justify-between gap-3"><dt><%= label(column) %></dt><dd class="min-w-0 truncate text-ink"><%= card_value(record, column) %></dd></div>
+                <% end %>
+              </dl>
+            <% end %>
+            <% if movable?(record) %>
+              <%= form_with url: move_url(record), method: :patch, class: "mt-2" do %>
+                <label class="flex items-center gap-2 text-xs text-ink-2">
+                  <span><%= t("wibawa.kanban.move") %></span>
+                  <%= select_tag :value, options_for_select(values.map { |v| [ Wibawa::Util.humanize(v), v ] }, value),
+                        data: { wb_autosubmit: true, wb_move: true }, "aria-label": t("wibawa.kanban.move_record", name: presenter.display_name(record)),
+                        class: "min-w-0 flex-1 rounded-control border-0 bg-transparent py-0.5 ps-1.5 pe-6 text-xs ring-1 ring-inset ring-line focus:ring-2 focus:ring-primary dark:[color-scheme:dark]" %>
+                </label>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+      <% if records.empty? %><p class="px-2 py-3 text-xs text-ink-3"><%= t("wibawa.kanban.empty") %></p><% end %>
+      <% if more %>
+        <% url = more_url(value) %>
+        <p class="px-2 pt-2 text-xs text-ink-2"><%= url ? link_to(t("wibawa.kanban.more"), url, class: "font-medium text-ink underline-offset-4 hover:underline") : t("wibawa.kanban.first", count: board.limit) %></p>
+      <% end %>
+    </section>
+  <% end %>
+</div>

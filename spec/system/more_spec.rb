@@ -12,6 +12,36 @@ RSpec.describe "Wibawa in the browser, continued", type: :system do
 
   def js(script) = page.evaluate_script(script)
 
+describe "kanban" do
+  def card(number) = find("[data-wb-card]", text: number)
+
+  it "moves a card by dropping it on another column, and from its menu with the keyboard" do
+    visit "/admin/orders?view=kanban"
+    within("[data-wb-column=paid]") { expect(page).to have_no_text("A-1") }
+    # Chrome does not fire HTML drag events from a synthetic mouse; dispatch them as a browser would.
+    js(<<~JS)
+      (() => {
+        const card = [...document.querySelectorAll("[data-wb-card]")].find((el) => el.textContent.includes("A-1"))
+        const target = document.querySelector("[data-wb-column=paid] ol")
+        const data = new DataTransfer()
+        card.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: data }))
+        target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }))
+        target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }))
+        card.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: data }))
+      })()
+    JS
+    expect(page).to have_text("Order updated.")
+    within("[data-wb-column=paid]") { expect(page).to have_text("A-1") }
+    expect(orders[0].reload).to be_paid
+    expect(page).to have_current_path("/admin/orders?view=kanban")
+
+    card("A-3").find("[data-wb-move]").select("Paid")
+    expect(page).to have_text("Order updated.")
+    within("[data-wb-column=paid]") { expect(page).to have_text("A-3") }
+    expect(orders[2].reload).to be_paid
+  end
+end
+
   describe "searchable multi-select" do
     before { stub_const("Wibawa::ComboboxComponent::THRESHOLD", 0) }
 

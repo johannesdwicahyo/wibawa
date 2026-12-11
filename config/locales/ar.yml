@@ -76,6 +76,16 @@ ar:
       record: "السجل"
       changes: "التغييرات"
       history: "سجل التغييرات"
+    display:
+      label: "العرض كـ"
+      table: "جدول"
+      kanban: "لوحة"
+    kanban:
+      move: "نقل إلى"
+      move_record: "نقل %{name} إلى"
+      empty: "لا شيء هنا."
+      more: "عرض الكل في الجدول"
+      first: "أول %{count} فقط"
     views: "طرق العرض"
     save: "حفظ"
     no_views: "لا توجد طرق عرض محفوظة بعد."
