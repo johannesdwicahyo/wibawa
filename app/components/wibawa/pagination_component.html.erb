@@ -1,6 +1,6 @@
 <nav class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-2" aria-label="<%= t('wibawa.pagination.label') %>">
   <div class="flex items-center gap-3">
-    <p class="tabular-nums"><%= summary %></p>
+    <% if (text = summary) %><p class="tabular-nums"><%= text %></p><% end %>
     <label class="flex items-center gap-2">
       <span class="sr-only"><%= t("wibawa.pagination.per_page") %></span>
       <%= helpers.select_tag "per_page", helpers.options_for_select(per_page_options.map { |n| [t("wibawa.pagination.per_page_option", count: n), n] }, page.per_page),
@@ -11,7 +11,7 @@
 
   <ol class="flex items-center gap-1">
     <li>
-      <%= content_tag :a, href: (page_url(page.page - 1) if page.prev?), class: nav_class(page.prev?), rel: "prev", role: ("link" unless page.prev?), "aria-disabled": (true unless page.prev?) do %>
+      <%= content_tag :a, href: (page_url(page.prev_params) if page.prev?), class: nav_class(page.prev?), rel: "prev", role: ("link" unless page.prev?), "aria-disabled": (true unless page.prev?) do %>
         <%= icon("chevron-left", size: "size-4") %><span class="sr-only"><%= t("wibawa.pagination.previous") %></span>
       <% end %>
     </li>
@@ -22,12 +22,12 @@
         <% elsif number == page.page %>
           <span aria-current="page" class="inline-flex h-8 min-w-8 items-center justify-center rounded-control bg-ink px-2 text-sm font-medium text-surface tabular-nums"><%= number %></span>
         <% else %>
-          <%= link_to number, page_url(number), class: "inline-flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-sm tabular-nums text-ink hover:bg-surface-2" %>
+          <%= link_to number, page_url("page" => number), class: "inline-flex h-8 min-w-8 items-center justify-center rounded-control px-2 text-sm tabular-nums text-ink hover:bg-surface-2" %>
         <% end %>
       </li>
     <% end %>
     <li>
-      <%= content_tag :a, href: (page_url(page.page + 1) if page.next?), class: nav_class(page.next?), rel: "next", role: ("link" unless page.next?), "aria-disabled": (true unless page.next?) do %>
+      <%= content_tag :a, href: (page_url(page.next_params) if page.next?), class: nav_class(page.next?), rel: "next", role: ("link" unless page.next?), "aria-disabled": (true unless page.next?) do %>
         <%= icon("chevron-right", size: "size-4") %><span class="sr-only"><%= t("wibawa.pagination.next") %></span>
       <% end %>
     </li>

@@ -24,7 +24,13 @@ module Wibawa
         end
         @query = Wibawa::Query.new(resource, authorized_collection, params, related: wibawa_related)
         options = resource.index_options
-        @page = Wibawa::Paginator.new(@query.relation, page: params[:page], per_page: per_page, count: options[:count])
+keyset = options[:paging] == :keyset && @query.keyset_order
+@page = if keyset
+  Wibawa::KeysetPaginator.new(@query.relation, per_page: per_page, count: options[:count], key: keyset[0], descending: keyset[1],
+                                               after: params[:after], before: params[:before])
+else
+  Wibawa::Paginator.new(@query.relation, page: params[:page], per_page: per_page, count: options[:count])
+end
       end
     end
 

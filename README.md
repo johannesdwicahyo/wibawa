@@ -168,7 +168,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `scope name, lambda = nil, default:, label:, count:` | Tabs above the table. Without a lambda, calls the model scope of that name. |
 | `search *fields` | The search box. Dotted names (`"customer.name"`) search through an association. |
 | `filter name, as:, collection:, on:, apply:` | `:string`, `:select`, `:boolean`, `:date_range`, `:number_range`, `:search` (with `on:`). Inferred when omitted. |
-| `index per_page:, sort:, count:, density:` | `count: false` skips `COUNT(*)` on huge tables. `density: :compact` gives 32 px rows. |
+| `index per_page:, sort:, count:, density:, paging:` | `count: false` skips `COUNT(*)` on huge tables, and `count: :estimate` shows PostgreSQL's estimate instead. `paging: :keyset` pages by id rather than OFFSET. `density: :compact` gives 32 px rows. |
 | `column name, as:, label:, sortable:, link:, &block` | Formats: `:money`, `:cents` (money stored as an integer of hundredths: `total_cents` 1500000 shows as 15,000.00, under the label "Total"), `:badge`, `:boolean`, `:date`, `:datetime`, `:time_ago`, `:number`, `:percentage`, `:email`, `:url`, `:image`, `:text`, `:json`, `:tags`. |
 | `actions only:, &block` | Row buttons. The block adds your own links. |
 | `show { row / attributes / panel / table_for }` | Show page layout. |
@@ -553,7 +553,7 @@ What this is not: an authorization server. There is no consent screen, client re
 
 ## Performance
 
-The index table is one component that loops rows and formats cells with plain methods, so a 500-row page doesn't create thousands of component objects. Associations shown in columns are eager-loaded. Turn off scope counts (`config.scope_counts = false`) and row counts (`index count: false`) on very large tables. CSV export streams in batches of 1,000 instead of loading everything into memory.
+The index table is one component that loops rows and formats cells with plain methods, so a 500-row page doesn't create thousands of component objects. Associations shown in columns are eager-loaded. On very large tables, turn off scope counts (`config.scope_counts = false`). Then either skip the row count (`index count: false`) or, on PostgreSQL, show the planner's estimate (`index count: :estimate`, "1–50 of about 1,204,311"). `index paging: :keyset` makes page 10,000 as quick as page 1: it pages by "after id N" instead of OFFSET, with previous and next and no page numbers. It applies while the list is ordered by its primary key, which is the default order; sorting by another column goes back to numbered pages. The MCP server pages by offset. CSV export streams in batches of 1,000 instead of loading everything into memory.
 
 [docs/benchmark.md](docs/benchmark.md) compares the index page with ActiveAdmin and Administrate at 50 and 500 rows: Wibawa builds it fastest and allocates the fewest objects; its HTML is the largest before compression and in the middle after.
 
