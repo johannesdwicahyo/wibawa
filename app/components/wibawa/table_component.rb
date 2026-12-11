@@ -29,11 +29,11 @@ module Wibawa
     def cells_for(row) = @cells.call(row)
 
     def head_row_class
-      class_names(caption ? "border-y" : "border-b", "border-line text-left", "bg-surface-2" => full?)
+      class_names(caption ? "border-y" : "border-b", "border-line text-start", "bg-surface-2" => full?)
     end
 
     def heading_class(index)
-      class_names("whitespace-nowrap font-medium text-ink-2", full? ? "px-4 py-2.5" : "px-5 py-2", "text-right" => numeric?(index))
+      class_names("whitespace-nowrap font-medium text-ink-2", full? ? "px-4 py-2.5" : "px-5 py-2", "text-end" => numeric?(index))
     end
 
     def row_class
@@ -41,7 +41,7 @@ module Wibawa
     end
 
     def cell_class(index)
-      class_names("text-ink", full? ? "px-4 py-2 align-middle" : "px-5 py-2.5", "text-right tabular-nums" => numeric?(index))
+      class_names("text-ink", full? ? "px-4 py-2 align-middle" : "px-5 py-2.5", "text-end tabular-nums" => numeric?(index))
     end
 
     # Worked out once per column, not once per cell.

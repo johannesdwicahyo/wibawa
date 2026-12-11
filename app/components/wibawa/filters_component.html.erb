@@ -5,7 +5,7 @@
     <% if chips.any? %><span class="font-normal tabular-nums text-ink-2"><%= chips.size %></span><% end %>
   </summary>
 
-  <div class="absolute left-0 top-full z-30 mt-2 max-h-[70vh] w-80 overflow-y-auto rounded-card bg-surface p-4 shadow-lg ring-1 ring-line
+  <div class="absolute start-0 top-full z-30 mt-2 max-h-[70vh] w-80 overflow-y-auto rounded-card bg-surface p-4 shadow-lg ring-1 ring-line
               max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:w-auto max-sm:rounded-b-none">
     <div class="space-y-4">
       <% filters.each do |filter| %>
@@ -58,7 +58,7 @@
     <% chips.each do |chip| %>
       <li>
         <%= link_to chip[:url], "aria-label": t("wibawa.remove_filter", name: chip[:label]),
-              class: "inline-flex items-center gap-1.5 rounded-control bg-surface py-1 pl-2.5 pr-1.5 text-xs text-ink ring-1 ring-line transition-colors hover:bg-surface-2" do %>
+              class: "inline-flex items-center gap-1.5 rounded-control bg-surface py-1 ps-2.5 pe-1.5 text-xs text-ink ring-1 ring-line transition-colors hover:bg-surface-2" do %>
           <span class="text-ink-2"><%= chip[:label] %></span><%= chip[:value] %><%= icon("x", size: "size-3.5", class: "text-ink-3") %>
         <% end %>
       </li>

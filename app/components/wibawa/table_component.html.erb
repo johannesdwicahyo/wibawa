@@ -1,6 +1,6 @@
 <div class="relative overflow-x-auto">
   <table class="min-w-full text-sm">
-    <% if caption %><caption class="px-5 py-2 text-left text-ink-2"><%= caption %></caption><% end %>
+    <% if caption %><caption class="px-5 py-2 text-start text-ink-2"><%= caption %></caption><% end %>
     <thead>
       <tr class="<%= head_row_class %>">
         <% headings.each_with_index do |heading, index| %><th scope="col" class="<%= heading_class(index) %>"><%= heading %></th><% end %>

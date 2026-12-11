@@ -80,7 +80,7 @@ Let people change Wibawa without forking it.
 - [x] Field and column type registry (`Wibawa.field_type :color_swatch, …`)
 - [x] Component override guide with a worked example per component
 - [x] A translation completeness check in CI
-- [ ] More locales: the ten that ActiveAdmin, Avo, Administrate and Madmin most often ship, beyond `en` and `id`: `fr`, `ja`, `pt-BR` (in all four), then `de`, `es`, `zh-CN`, `ko`, `ru`, `it`, `ar` (in three). `ar` needs right-to-left layout
+- [x] More locales: the ten that ActiveAdmin, Avo, Administrate and Madmin most often ship, beyond `en` and `id`: `fr`, `ja`, `pt-BR` (in all four), then `de`, `es`, `zh-CN`, `ko`, `ru`, `it`, `ar` (in three). `ar` needs right-to-left layout
 - [ ] Docs site, served by the hosted demo app (one Wokku app for both)
 
 **Exit:** two third-party extensions exist that needed no monkey patches.

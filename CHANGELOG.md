@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Nine more interface languages: French, German, Spanish, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese
+- Arabic, with the whole layout mirrored right to left: `<html dir>` follows the locale, spacing and positions use logical (start/end) classes, chevrons flip and the phone sidebar slides in from the right
 
 ## 0.3.0 (2026-12-10)
 

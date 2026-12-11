@@ -13,7 +13,7 @@ module Wibawa
 
     attr_reader :title, :breadcrumbs, :actions, :subtitle
 
-    MENU_ITEM = "flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm hover:bg-surface-2".freeze
+    MENU_ITEM = "flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2.5 text-start text-sm hover:bg-surface-2".freeze
 
     # On phones, two or more secondary actions fold into a menu next to the primary one.
     def primary = @primary ||= actions.find { |action| action[:style].to_s == "primary" }
