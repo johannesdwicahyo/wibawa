@@ -78,6 +78,7 @@ en:
       kanban: "Board"
       calendar: "Calendar"
       gallery: "Gallery"
+      map: "Map"
     calendar:
       months: "Months"
       previous: "Previous month"
@@ -85,6 +86,9 @@ en:
       today: "Today"
       more: "+%{count} more"
       empty: "Nothing this month."
+    map:
+      places: "Places (%{count})"
+      none: "None of these has a position."
     kanban:
       move: "Move to"
       move_record: "Move %{name} to"

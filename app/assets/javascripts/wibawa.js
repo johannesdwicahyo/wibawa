@@ -449,6 +449,40 @@ document.addEventListener("drop", (event) => {
   select.form.requestSubmit()
 })
 
+// ---- Map -------------------------------------------------------------------
+// Leaflet ships in the gem and loads only on a page with a map. Tiles come
+// from the URL the app configured; nothing else is fetched.
+
+let leaflet = null
+const loadLeaflet = (src) => leaflet ||= new Promise((resolve, reject) => {
+  if (window.L) return resolve(window.L)
+  const script = Object.assign(document.createElement("script"), { src, onload: () => resolve(window.L), onerror: reject })
+  document.head.append(script)
+})
+
+async function drawMaps() {
+  for (const el of $$("[data-wb-map]:not([data-wb-map-ready])")) {
+    el.setAttribute("data-wb-map-ready", "")
+    const L = await loadLeaflet(el.dataset.wbMapScript)
+    const map = L.map(el, { scrollWheelZoom: false })
+    el.wbMap = map
+    L.tileLayer(el.dataset.wbMapTiles, { attribution: el.dataset.wbMapAttribution, maxZoom: Number(el.dataset.wbMapMaxZoom) }).addTo(map)
+    const color = getComputedStyle(el).getPropertyValue("--color-primary").trim() || "#2647a8"
+    const markers = JSON.parse(el.dataset.wbMapPoints).map(([lat, lng, name, url]) => {
+      const label = Object.assign(document.createElement(url ? "a" : "span"), { textContent: name })
+      if (url) label.href = url
+      return L.circleMarker([lat, lng], { radius: 7, weight: 2, color: "#fff", fillColor: color, fillOpacity: 1 }).bindPopup(label).addTo(map)
+    })
+    if (markers.length) map.fitBounds(L.featureGroup(markers).getBounds(), { padding: [32, 32], maxZoom: 15 })
+    else map.setView([0, 0], 2)
+  }
+}
+document.addEventListener("turbo:load", drawMaps)
+// Turbo keeps a copy of the page for Back; a map in it would be dead, so it is drawn again on return.
+document.addEventListener("turbo:before-cache", () => {
+  $$("[data-wb-map-ready]").forEach((el) => { el.wbMap?.remove(); el.removeAttribute("data-wb-map-ready") })
+})
+
 // ---- Delegated events ------------------------------------------------------
 
 document.addEventListener("click", (event) => {

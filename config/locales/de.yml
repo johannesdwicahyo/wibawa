@@ -78,6 +78,7 @@ de:
       kanban: "Board"
       calendar: "Kalender"
       gallery: "Galerie"
+      map: "Karte"
     calendar:
       months: "Monate"
       previous: "Vorheriger Monat"
@@ -85,6 +86,9 @@ de:
       today: "Heute"
       more: "+%{count} weitere"
       empty: "In diesem Monat nichts."
+    map:
+      places: "Orte (%{count})"
+      none: "Keiner davon hat eine Position."
     kanban:
       move: "Verschieben nach"
       move_record: "%{name} verschieben nach"

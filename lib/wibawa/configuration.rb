@@ -32,6 +32,11 @@ module Wibawa
     # and `actions :all` in the few resources that may be edited.
     attr_accessor :default_actions
 
+# Map tiles for `map` views. Nothing is drawn, and the Map choice is not
+# offered, until the app names a tile service it is allowed to use:
+#   config.map_tiles = { url: "https://tiles.example.com/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors" }
+attr_accessor :map_tiles
+
     # Show record counts next to scopes. Turn off for very large tables.
     attr_accessor :scope_counts
 
@@ -120,6 +125,7 @@ module Wibawa
       @max_per_page = 500
       @default_actions = %i[index show new create edit update destroy]
       @scope_counts = true
+      @map_tiles = nil
       @currency = "USD"
       @money_format = nil
       @badge_colors = {

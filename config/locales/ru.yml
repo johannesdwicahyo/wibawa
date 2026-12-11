@@ -80,6 +80,7 @@ ru:
       kanban: "Доска"
       calendar: "Календарь"
       gallery: "Галерея"
+      map: "Карта"
     calendar:
       months: "Месяцы"
       previous: "Предыдущий месяц"
@@ -87,6 +88,9 @@ ru:
       today: "Сегодня"
       more: "Ещё %{count}"
       empty: "В этом месяце ничего нет."
+    map:
+      places: "Места (%{count})"
+      none: "Ни у одного нет координат."
     kanban:
       move: "Переместить в"
       move_record: "Переместить %{name} в"

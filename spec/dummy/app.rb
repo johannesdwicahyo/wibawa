@@ -34,10 +34,13 @@ module Dummy
 end
 
 Wibawa.config.load_paths = [ File.join(__dir__, "wibawa") ]
+Wibawa.config.map_tiles = { url: TEST_TILE = "data:image/gif;base64,R0lGODlhAQABAAAAACw=", attribution: "Test tiles" } # one blank tile, no requests
 
 class ApplicationRecord < ActiveRecord::Base
   self.abstract_class = true
 end
+
+class Store < ApplicationRecord; end
 
 class Customer < ApplicationRecord
   has_many :orders
@@ -107,6 +110,7 @@ ActiveRecord::Schema.define do
     t.datetime :created_at, null: false
   end
   create_table(:products) { |t| t.string :name }
+  create_table(:stores) { |t| t.string :name; t.float :latitude; t.float :longitude }
   create_table :versions do |t| # PaperTrail, as its install generator creates it (--with-changes)
     t.string :item_type, null: false
     t.bigint :item_id, null: false

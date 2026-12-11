@@ -206,3 +206,6 @@ select[aria-busy="true"] { cursor: progress; opacity: 0.6; }
 @media (width < 64rem) {
   [dir="rtl"] .wb-sidebar.-translate-x-full { translate: 100% 0; }
 }
+
+/* Leaflet's attribution links: the text's own colour, underlined, so they pass contrast beside it. */
+.leaflet-container .leaflet-control-attribution a { color: inherit; text-decoration: underline; }

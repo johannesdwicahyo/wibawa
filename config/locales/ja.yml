@@ -77,6 +77,7 @@ ja:
       kanban: "ボード"
       calendar: "カレンダー"
       gallery: "ギャラリー"
+      map: "地図"
     calendar:
       months: "月"
       previous: "前の月"
@@ -84,6 +85,9 @@ ja:
       today: "今日"
       more: "他%{count}件"
       empty: "今月は何もありません。"
+    map:
+      places: "場所（%{count}件）"
+      none: "位置情報のあるものはありません。"
     kanban:
       move: "移動先"
       move_record: "%{name}の移動先"

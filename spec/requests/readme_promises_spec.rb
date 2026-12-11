@@ -87,7 +87,7 @@ RSpec.describe "README promises", type: :request do
         def destroy? = false
       end)
       stub_const("OrderPolicy::Scope", Class.new(ApplicationPolicy::Scope) { def resolve = @scope.pending })
-      %w[Customer LineItem Product].each do |name|
+      %w[Customer LineItem Product Store].each do |name|
         stub_const("#{name}Policy", Class.new(ApplicationPolicy))
         stub_const("#{name}Policy::Scope", Class.new(ApplicationPolicy::Scope))
       end
@@ -114,7 +114,7 @@ RSpec.describe "README promises", type: :request do
         def destroy? = false
         scope_for(:active_record_relation) { |relation| relation.pending }
       end)
-      %w[Customer LineItem Product].each { |name| stub_const("#{name}Policy", Class.new(ApplicationPolicy)) }
+      %w[Customer LineItem Product Store].each { |name| stub_const("#{name}Policy", Class.new(ApplicationPolicy)) }
       stub_const("Wibawa::ReportPolicy", Class.new(ApplicationPolicy))
       stub_const("Wibawa::PagePolicy", Class.new(ApplicationPolicy))
       Wibawa.config.authorization = :action_policy

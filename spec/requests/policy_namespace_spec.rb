@@ -8,7 +8,7 @@ RSpec.describe "Wibawa with a policy namespace", type: :request do
   let!(:customer) { Customer.create!(name: "Sari") }
   let!(:open_order) { Order.create!(number: "A-1", customer: customer) }
   let!(:secret_order) { Order.create!(number: "X-9", customer: customer) }
-  let(:models) { %w[Customer Order LineItem Product Wibawa::Report Wibawa::Page] }
+  let(:models) { %w[Customer Order LineItem Product Store Wibawa::Report Wibawa::Page] }
 
   before { Wibawa.config.policy_namespace = :admin }
   after do

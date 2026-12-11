@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `map latitude:, longitude:`: the list as points on a map, with Leaflet 1.9.4 shipped in the gem and tiles only from `config.map_tiles`
 - `gallery :photo`: the list as picture cards, from an attachment or an image URL column
 - `calendar :due_on`: the list on a month grid, and a list by day on phones
 - `kanban :status`: the list as a board beside the table. Cards move by drag and drop or from a "Move to" menu, as an update under the same authorization and audit log

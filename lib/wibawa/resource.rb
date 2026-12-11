@@ -38,6 +38,7 @@ module Wibawa
       @kanban = nil
       @calendar = nil
       @gallery = nil
+      @map = nil
       @show = nil
       @form = nil
       @csv = nil
@@ -131,8 +132,17 @@ module Wibawa
 
     def gallery_options = @gallery
 
+    # The list as points on a map, from two number columns. Offered once
+    # `config.map_tiles` names a tile service.
+    #   map latitude: :lat, longitude: :lng
+    def map(latitude:, longitude:)
+      @map = { latitude: latitude.to_sym, longitude: longitude.to_sym }
+    end
+
+    def map_options = @map
+
     # The ways the list can be shown; the first is the default.
-    def displays = [ :table, (:kanban if @kanban), (:calendar if @calendar), (:gallery if @gallery) ].compact
+    def displays = [ :table, (:kanban if @kanban), (:calendar if @calendar), (:gallery if @gallery), (:map if @map && Wibawa.config.map_tiles) ].compact
 
     def display(name) = displays.find { |display| display.to_s == name.to_s } || displays.first
 
