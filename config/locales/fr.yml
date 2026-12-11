@@ -185,3 +185,6 @@ fr:
       per_page_option: "%{count} par page"
       summary: "%{from}–%{to} sur %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} sur environ %{total}"
+      total: "%{total} au total"
+      total_about: "Environ %{total} au total"

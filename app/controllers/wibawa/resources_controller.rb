@@ -27,7 +27,13 @@ module Wibawa
         return unless %i[table gallery].include?(@display) # the board and the calendar query per column and per month
 
         options = resource.index_options
-        @page = Wibawa::Paginator.new(@query.relation, page: params[:page], per_page: per_page, count: options[:count])
+        keyset = options[:paging] == :keyset && @query.keyset_order
+        @page = if keyset
+          Wibawa::KeysetPaginator.new(@query.relation, per_page: per_page, count: options[:count], key: keyset[0], descending: keyset[1],
+                                                       after: params[:after], before: params[:before])
+        else
+          Wibawa::Paginator.new(@query.relation, page: params[:page], per_page: per_page, count: options[:count])
+        end
       end
     end
 
@@ -78,23 +84,23 @@ module Wibawa
         render :edit, status: :conflict
     end
 
-# A card moved to another column of the board: an update of that one field.
-def move
-  ensure_action!(:update)
-  board = resource.board
-  raise Wibawa::ResourceNotFound unless board && board.values(model).include?(params[:value].to_s) &&
-                                        resource.permitted_attributes.map(&:to_s).include?(board.field.to_s)
+    # A card moved to another column of the board: an update of that one field.
+    def move
+      ensure_action!(:update)
+      board = resource.board
+      raise Wibawa::ResourceNotFound unless board && board.values(model).include?(params[:value].to_s) &&
+                                            resource.permitted_attributes.map(&:to_s).include?(board.field.to_s)
 
-  wibawa_authorize!(:update, record)
-  rejected = wibawa_assign(record, { board.field.to_s => params[:value].to_s })
-  back = resources_path(resource: resource.key, view: :kanban)
-  if wibawa_save(record, rejected)
-    wibawa_audit(:update, record, record.saved_changes)
-    redirect_back_or_to back, notice: t("wibawa.flash.updated", resource: resource.singular_label), status: :see_other
-  else
-    redirect_back_or_to back, alert: record.errors.full_messages.to_sentence, status: :see_other
-  end
-end
+      wibawa_authorize!(:update, record)
+      rejected = wibawa_assign(record, { board.field.to_s => params[:value].to_s })
+      back = resources_path(resource: resource.key, view: :kanban)
+      if wibawa_save(record, rejected)
+        wibawa_audit(:update, record, record.saved_changes)
+        redirect_back_or_to back, notice: t("wibawa.flash.updated", resource: resource.singular_label), status: :see_other
+      else
+        redirect_back_or_to back, alert: record.errors.full_messages.to_sentence, status: :see_other
+      end
+    end
 
     def destroy
       ensure_action!(:destroy)

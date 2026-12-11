@@ -9,13 +9,18 @@ module Wibawa
 
     def render? = page.records.any? || page.prev?
 
-    def page_url(number)
-      helpers.url_for(preserved_params("page").merge("page" => number))
+    def page_url(params)
+      helpers.url_for(preserved_params("page").merge(params))
     end
 
     def summary
       view = presenter.view
-      if page.counting?
+      total = page.total_count && view.number_with_delimiter(page.total_count)
+      if page.keyset?
+        t(page.estimated? ? "wibawa.pagination.total_about" : "wibawa.pagination.total", total: total) if total
+      elsif page.estimated?
+        t("wibawa.pagination.summary_about", from: view.number_with_delimiter(page.first_index), to: view.number_with_delimiter(page.last_index), total: total)
+      elsif page.counting?
         t("wibawa.pagination.summary", from: view.number_with_delimiter(page.first_index),
                                        to: view.number_with_delimiter(page.last_index),
                                        total: view.number_with_delimiter(page.total_count))

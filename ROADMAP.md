@@ -93,8 +93,8 @@ Other ways to look at a resource, and lists that stay fast at millions of rows.
 - [x] Calendar view: records placed on a month or week by a date or datetime column
 - [x] Gallery view: a card grid for records with an image
 - [x] Map view for records with coordinates
-- [ ] Large tables: skip the total count (`countless`), next/previous paging only
-- [ ] Large tables: keyset pagination on the primary key instead of OFFSET, and an estimated count on PostgreSQL
+- [x] Large tables: skip the total count (`countless`), next/previous paging only
+- [x] Large tables: keyset pagination on the primary key instead of OFFSET, and an estimated count on PostgreSQL
 - [ ] Hosted demo on Wokku: the seeded demo app, reset daily, with the docs site beside it
 
 **Exit:** the hosted demo shows every view on a table of a million rows, and its index pages answer in under 200 ms.

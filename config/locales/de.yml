@@ -185,3 +185,6 @@ de:
       per_page_option: "%{count} pro Seite"
       summary: "%{from}–%{to} von %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} von etwa %{total}"
+      total: "%{total} insgesamt"
+      total_about: "Etwa %{total} insgesamt"

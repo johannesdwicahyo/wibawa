@@ -185,3 +185,6 @@ id:
       per_page_option: "%{count} per halaman"
       summary: "%{from}–%{to} dari %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} dari sekitar %{total}"
+      total: "Semuanya %{total}"
+      total_about: "Sekitar %{total} semuanya"
