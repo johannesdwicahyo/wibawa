@@ -76,6 +76,14 @@ fr:
       label: "Afficher en"
       table: "Tableau"
       kanban: "Kanban"
+      calendar: "Calendrier"
+    calendar:
+      months: "Mois"
+      previous: "Mois précédent"
+      next: "Mois suivant"
+      today: "Aujourd’hui"
+      more: "+%{count} de plus"
+      empty: "Rien ce mois-ci."
     kanban:
       move: "Déplacer vers"
       move_record: "Déplacer %{name} vers"

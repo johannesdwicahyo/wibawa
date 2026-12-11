@@ -78,6 +78,14 @@ ru:
       label: "Показать как"
       table: "Таблица"
       kanban: "Доска"
+      calendar: "Календарь"
+    calendar:
+      months: "Месяцы"
+      previous: "Предыдущий месяц"
+      next: "Следующий месяц"
+      today: "Сегодня"
+      more: "Ещё %{count}"
+      empty: "В этом месяце ничего нет."
     kanban:
       move: "Переместить в"
       move_record: "Переместить %{name} в"

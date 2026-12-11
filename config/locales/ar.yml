@@ -80,6 +80,14 @@ ar:
       label: "العرض كـ"
       table: "جدول"
       kanban: "لوحة"
+      calendar: "التقويم"
+    calendar:
+      months: "الأشهر"
+      previous: "الشهر السابق"
+      next: "الشهر التالي"
+      today: "اليوم"
+      more: "+%{count} أخرى"
+      empty: "لا شيء هذا الشهر."
     kanban:
       move: "نقل إلى"
       move_record: "نقل %{name} إلى"

@@ -169,6 +169,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `search *fields` | The search box. Dotted names (`"customer.name"`) search through an association. |
 | `filter name, as:, collection:, on:, apply:` | `:string`, `:select`, `:boolean`, `:date_range`, `:number_range`, `:search` (with `on:`). Inferred when omitted. |
 | `kanban field, columns:, card:, limit:` | The list as a board beside the table. See [Kanban](#kanban). |
+| `calendar field` | The list on a month grid by a date or datetime column. See [Calendar](#calendar). |
 | `index per_page:, sort:, count:, density:, paging:` | `count: false` skips `COUNT(*)` on huge tables, and `count: :estimate` shows PostgreSQL's estimate instead. `paging: :keyset` pages by id rather than OFFSET. `density: :compact` gives 32 px rows. |
 | `column name, as:, label:, sortable:, link:, &block` | Formats: `:money`, `:cents` (money stored as an integer of hundredths: `total_cents` 1500000 shows as 15,000.00, under the label "Total"), `:badge`, `:boolean`, `:date`, `:datetime`, `:time_ago`, `:number`, `:percentage`, `:email`, `:url`, `:image`, `:text`, `:json`, `:tags`. |
 | `actions only:, &block` | Row buttons. The block adds your own links. |
@@ -351,6 +352,16 @@ A **Table | Board** switch appears above the list. The board has one column per 
 - **A card** shows the record's name, linked to its page, and the fields in `card:`. Without `card:`, it shows the list's first few columns.
 - **A column** shows its first `limit` cards, 50 by default. When there are more, "See all in the table" opens the table narrowed to that column, if the resource has a `filter` on the field.
 - Columns come from the enum, or from `columns:` for any other column.
+
+## Calendar
+
+```ruby
+Wibawa.resource Order do
+  calendar :due_on # a date or datetime column
+end
+```
+
+A **Calendar** choice joins the Table | Board switch. It shows a month of whole weeks, starting on Rails' `Date.beginning_of_week`, with each record on its day. Search, filters and the scope apply as they do to the table. Previous, Today and Next move between months (`?month=2026-12`). A day shows three records and then "+N more". On a phone the grid becomes a list of the days that have something. A datetime is placed on the day it falls on in `Time.zone`.
 
 ## Command palette
 
@@ -566,7 +577,7 @@ What this is not: an authorization server. There is no consent screen, client re
   config.components[:index_table] = "Admin::IndexTableComponent"
   ```
 
-  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `kanban`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
+  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `kanban`, `calendar`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
 
 ## Performance
 

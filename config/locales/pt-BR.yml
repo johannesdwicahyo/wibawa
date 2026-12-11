@@ -76,6 +76,14 @@ pt-BR:
       label: "Mostrar como"
       table: "Tabela"
       kanban: "Quadro"
+      calendar: "Calendário"
+    calendar:
+      months: "Meses"
+      previous: "Mês anterior"
+      next: "Próximo mês"
+      today: "Hoje"
+      more: "+%{count} mais"
+      empty: "Nada neste mês."
     kanban:
       move: "Mover para"
       move_record: "Mover %{name} para"

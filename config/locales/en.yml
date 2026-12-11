@@ -76,6 +76,14 @@ en:
       label: "Show as"
       table: "Table"
       kanban: "Board"
+      calendar: "Calendar"
+    calendar:
+      months: "Months"
+      previous: "Previous month"
+      next: "Next month"
+      today: "Today"
+      more: "+%{count} more"
+      empty: "Nothing this month."
     kanban:
       move: "Move to"
       move_record: "Move %{name} to"
