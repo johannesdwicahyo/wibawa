@@ -36,6 +36,7 @@ module Wibawa
       actions(*Wibawa.config.default_actions) # the panel's default; `actions` in the block replaces it
       @index = nil
       @kanban = nil
+      @calendar = nil
       @show = nil
       @form = nil
       @csv = nil
@@ -108,8 +109,16 @@ module Wibawa
 
     def board = @kanban
 
+    # The list on a month grid, by a date or datetime column:
+    #   calendar :due_on
+    def calendar(field)
+      @calendar = field.to_sym
+    end
+
+    def calendar_field = @calendar
+
     # The ways the list can be shown; the first is the default.
-    def displays = [ :table, (:kanban if @kanban) ].compact
+    def displays = [ :table, (:kanban if @kanban), (:calendar if @calendar) ].compact
 
     def display(name) = displays.find { |display| display.to_s == name.to_s } || displays.first
 

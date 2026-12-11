@@ -8,6 +8,7 @@
     <input type="hidden" name="direction" value="<%= query.params[:direction] %>">
   <% end %>
   <% if display != resource.displays.first %><input type="hidden" name="view" value="<%= display %>"><% end %>
+  <% if display == :calendar && query.params[:month].present? %><input type="hidden" name="month" value="<%= query.params[:month] %>"><% end %>
   <% if query.params[:per_page].present? %><input type="hidden" name="per_page" value="<%= query.params[:per_page] %>"><% end %>
 </form>
 
@@ -18,7 +19,7 @@
 <% if search? || filters? || saved_views? || switcher? %>
   <div class="relative mb-4 flex flex-wrap items-center gap-2">
     <% if search? %>
-      <label class="relative block min-w-0 flex-1 sm:max-w-sm">
+      <label class="relative block min-w-0 flex-1 max-sm:basis-full sm:max-w-sm">
         <span class="sr-only"><%= t("wibawa.search") %></span>
         <span class="pointer-events-none absolute inset-y-0 start-3 flex items-center text-ink-3"><%= icon("search", size: "size-4") %></span>
         <input type="search" name="search" form="<%= form_id %>" value="<%= query.search_term %>"
@@ -48,6 +49,8 @@
 
 <% if display == :kanban %>
   <%= render wibawa_component(:kanban, Wibawa::KanbanComponent).new(resource: resource, query: query) %>
+<% elsif display == :calendar %>
+  <%= render wibawa_component(:calendar, Wibawa::CalendarComponent).new(resource: resource, query: query, month: query.params[:month]) %>
 <% else %>
   <%= render wibawa_component(:index_table, Wibawa::IndexTableComponent).new(resource: resource, records: page.records, query: query) %>
   <%= render wibawa_component(:pagination, Wibawa::PaginationComponent).new(page: page, form_id: form_id) %>

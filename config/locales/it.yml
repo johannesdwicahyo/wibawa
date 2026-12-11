@@ -76,6 +76,14 @@ it:
       label: "Mostra come"
       table: "Tabella"
       kanban: "Bacheca"
+      calendar: "Calendario"
+    calendar:
+      months: "Mesi"
+      previous: "Mese precedente"
+      next: "Mese successivo"
+      today: "Oggi"
+      more: "+%{count} altri"
+      empty: "Niente questo mese."
     kanban:
       move: "Sposta in"
       move_record: "Sposta %{name} in"

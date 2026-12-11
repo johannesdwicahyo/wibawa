@@ -75,6 +75,14 @@ ko:
       label: "보기 방식"
       table: "표"
       kanban: "보드"
+      calendar: "캘린더"
+    calendar:
+      months: "월"
+      previous: "이전 달"
+      next: "다음 달"
+      today: "오늘"
+      more: "+%{count}개 더"
+      empty: "이번 달에는 없습니다."
     kanban:
       move: "이동"
       move_record: "%{name} 이동"

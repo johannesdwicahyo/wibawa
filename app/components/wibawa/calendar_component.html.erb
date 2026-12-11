@@ -1,0 +1,61 @@
+<section class="<%= card_class %> overflow-hidden" aria-labelledby="wb-calendar-title" data-wb-calendar>
+  <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+    <h2 id="wb-calendar-title" class="text-base font-semibold text-ink"><%= title %></h2>
+    <nav class="flex items-center gap-1" aria-label="<%= t("wibawa.calendar.months") %>">
+      <%= link_to month_url(month.prev_month), class: wibawa_button_class(:ghost, "px-2"), rel: "prev" do %>
+        <%= icon("chevron-left", size: "size-4") %><span class="sr-only"><%= t("wibawa.calendar.previous") %></span>
+      <% end %>
+      <%= link_to t("wibawa.calendar.today"), month_url(Date.current), class: wibawa_button_class(:ghost, "px-2") %>
+      <%= link_to month_url(month.next_month), class: wibawa_button_class(:ghost, "px-2"), rel: "next" do %>
+        <%= icon("chevron-right", size: "size-4") %><span class="sr-only"><%= t("wibawa.calendar.next") %></span>
+      <% end %>
+    </nav>
+  </header>
+
+  <%# Phones: the days that have something, as a list. %>
+  <ol class="divide-y divide-line sm:hidden">
+    <% days.select { |day| in_month?(day) && records_on(day).any? }.each do |day| %>
+      <li class="px-4 py-3">
+        <p class="text-xs font-medium text-ink-2"><%= day_title(day) %></p>
+        <ul class="mt-1 space-y-1 text-sm">
+          <% records_on(day).each do |record| %>
+            <li><% url = record_url(record) %><%= url ? link_to(name(record), url, class: "text-ink hover:underline underline-offset-4") : name(record) %></li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+    <% if days.none? { |day| in_month?(day) && records_on(day).any? } %>
+      <li class="px-4 py-6 text-sm text-ink-2"><%= t("wibawa.calendar.empty") %></li>
+    <% end %>
+  </ol>
+
+  <table class="hidden w-full table-fixed text-sm sm:table">
+    <thead>
+      <tr><% weekday_names.each do |name| %><th scope="col" class="border-b border-line px-2 py-2 text-start text-xs font-medium text-ink-2"><%= name %></th><% end %></tr>
+    </thead>
+    <tbody>
+      <% weeks.each do |week| %>
+        <tr>
+          <% week.each do |day| %>
+            <% records = records_on(day) %>
+            <td class="<%= class_names("h-28 border-b border-e border-line p-1.5 align-top last:border-e-0", "bg-surface-2" => !in_month?(day)) %>">
+              <p class="<%= class_names("mb-1 inline-grid size-6 place-items-center rounded-full text-xs tabular-nums", today?(day) ? "bg-ink font-semibold text-surface" : (in_month?(day) ? "text-ink" : "text-ink-2")) %>">
+                <time datetime="<%= day.iso8601 %>"><%= day.day %></time>
+              </p>
+              <ul class="space-y-0.5">
+                <% records.first(PER_DAY).each do |record| %>
+                  <li class="truncate rounded-sm bg-primary/10 px-1.5 py-0.5 text-xs text-ink">
+                    <% url = record_url(record) %><%= url ? link_to(name(record), url, class: "hover:underline underline-offset-4") : name(record) %>
+                  </li>
+                <% end %>
+                <% if records.size > PER_DAY %>
+                  <li class="px-1.5 text-xs text-ink-2"><%= t("wibawa.calendar.more", count: records.size - PER_DAY) %></li>
+                <% end %>
+              </ul>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

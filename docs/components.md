@@ -229,6 +229,23 @@ end
 
 If you copy the template, keep `data-wb-board`, `data-wb-column` on each column, `data-wb-card` on a card that can move and `data-wb-move` on its select: a drop sets that select and submits its form.
 
+### calendar
+
+The month grid an index page shows when the resource has `calendar` and the calendar is chosen: the month's name, previous and next, and the records on their days. On phones it is a list of the days that have records.
+
+Receives: `resource:`, `query:`, `month:` (`"2026-12"`, or nil for this month). Worth overriding: `days`, `by_day`, `name(record)`, `PER_DAY`.
+
+Example: each record shown with its number and customer.
+
+```ruby
+# app/components/admin/calendar_component.rb
+module Admin
+  class CalendarComponent < Wibawa::CalendarComponent
+    def name(record) = [ super, record.try(:customer)&.name ].compact.join(" · ")
+  end
+end
+```
+
 ### pagination
 
 The bar under a table: the "1 to 50 of 240" summary, the page size and the previous and next links. Reports use it too.

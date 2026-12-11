@@ -76,6 +76,14 @@ de:
       label: "Anzeigen als"
       table: "Tabelle"
       kanban: "Board"
+      calendar: "Kalender"
+    calendar:
+      months: "Monate"
+      previous: "Vorheriger Monat"
+      next: "Nächster Monat"
+      today: "Heute"
+      more: "+%{count} weitere"
+      empty: "In diesem Monat nichts."
     kanban:
       move: "Verschieben nach"
       move_record: "%{name} verschieben nach"

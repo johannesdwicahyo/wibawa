@@ -75,6 +75,14 @@ zh-CN:
       label: "显示为"
       table: "表格"
       kanban: "看板"
+      calendar: "日历"
+    calendar:
+      months: "月份"
+      previous: "上个月"
+      next: "下个月"
+      today: "今天"
+      more: "另有 %{count} 项"
+      empty: "本月没有内容。"
     kanban:
       move: "移动到"
       move_record: "将 %{name} 移动到"

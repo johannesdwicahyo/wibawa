@@ -76,6 +76,14 @@ id:
       label: "Tampilkan sebagai"
       table: "Tabel"
       kanban: "Papan"
+      calendar: "Kalender"
+    calendar:
+      months: "Bulan"
+      previous: "Bulan sebelumnya"
+      next: "Bulan berikutnya"
+      today: "Hari ini"
+      more: "+%{count} lagi"
+      empty: "Tidak ada apa-apa bulan ini."
     kanban:
       move: "Pindah ke"
       move_record: "Pindahkan %{name} ke"
