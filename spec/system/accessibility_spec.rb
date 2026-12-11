@@ -34,6 +34,7 @@ RSpec.describe "Wibawa accessibility", type: :system do
     "index" => "/admin/orders",
     "kanban" => "/admin/orders?view=kanban",
     "calendar" => "/admin/orders?view=calendar",
+    "gallery" => "/admin/products?view=gallery",
     "show" => "/admin/orders/%<id>s",
     "show with history" => "/admin/customers/%<customer>s",
     "form" => "/admin/orders/%<id>s/edit",

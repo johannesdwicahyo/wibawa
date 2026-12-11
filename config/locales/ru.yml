@@ -79,6 +79,7 @@ ru:
       table: "Таблица"
       kanban: "Доска"
       calendar: "Календарь"
+      gallery: "Галерея"
     calendar:
       months: "Месяцы"
       previous: "Предыдущий месяц"

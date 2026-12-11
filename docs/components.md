@@ -246,6 +246,28 @@ module Admin
 end
 ```
 
+### gallery
+
+The card grid an index page shows when the resource has `gallery` and the gallery is chosen: each record's picture, name and a few fields. The pagination bar under it is the `pagination` component.
+
+Receives: `resource:`, `records:`, `query:`. Worth overriding: `image_src(record)`, `card_columns`, `name(record)`, `empty_message`.
+
+Example: a resized variant instead of the original upload (needs the image_processing gem).
+
+```ruby
+# app/components/admin/gallery_component.rb
+module Admin
+  class GalleryComponent < Wibawa::GalleryComponent
+    def image_src(record)
+      photo = record.public_send(field)
+      return super unless photo.respond_to?(:variable?) && photo.attached? && photo.variable?
+
+      helpers.main_app.rails_representation_path(photo.variant(resize_to_fill: [ 400, 400 ]), only_path: true)
+    end
+  end
+end
+```
+
 ### pagination
 
 The bar under a table: the "1 to 50 of 240" summary, the page size and the previous and next links. Reports use it too.

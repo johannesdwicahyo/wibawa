@@ -24,7 +24,7 @@ module Wibawa
         end
         @query = Wibawa::Query.new(resource, authorized_collection, params, related: wibawa_related)
         @display = resource.display(params[:view])
-        return unless @display == :table # the other displays query per column, day or card
+        return unless %i[table gallery].include?(@display) # the board and the calendar query per column and per month
 
         options = resource.index_options
         keyset = options[:paging] == :keyset && @query.keyset_order
