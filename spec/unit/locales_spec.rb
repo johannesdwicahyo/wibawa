@@ -30,7 +30,13 @@ RSpec.describe "Wibawa locale files" do
 
       it "leaves nothing empty and uses the same %{variables}" do
         expect(keys.select { |_, text| text.to_s.strip.empty? }.keys).to eq([])
-        differing = (keys.keys & english.keys).reject { |key| variables.(keys[key]) == variables.(english[key]) }
+        differing = keys.keys.reject do |key|
+          # A plural form (Russian's few and many too) may use any variable English's "other" has:
+          # Russian's "one" is also 21, 31…, so it says %{count} where English says "1".
+          next (variables.(keys[key]) - variables.(english["#{plural.(key)}.other"])).empty? if plural.(key) != key
+
+          variables.(keys[key]) == variables.(english[key])
+        end
         expect(differing).to eq([])
       end
     end

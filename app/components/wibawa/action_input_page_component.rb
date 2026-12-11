@@ -30,7 +30,7 @@ module Wibawa
     def question
       return action.confirm if action.confirm.is_a?(String)
 
-      t("wibawa.confirm_batch", action: action.label.downcase) if batch? && action.confirm
+      t("wibawa.confirm_batch", action: Util.lowercase(action.label)) if batch? && action.confirm
     end
 
     def form_url
