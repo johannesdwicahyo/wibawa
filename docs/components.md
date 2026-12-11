@@ -272,7 +272,7 @@ end
 
 The bar under a table: the "1 to 50 of 240" summary, the page size and the previous and next links. Reports use it too.
 
-Receives: `page:`, `form_id:`. Worth overriding: `render?`, `summary`, `per_page_options`, `page_url(number)`.
+Receives: `page:`, `form_id:`. Worth overriding: `render?`, `summary`, `per_page_options`, `page_url(params)` (`{ "page" => 3 }`, or `{ "after" => id }` with keyset paging).
 
 Example: no bar when everything fits on one page.
 

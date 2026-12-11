@@ -23,8 +23,9 @@ module Wibawa
     end
 
     # Current index query string minus the given keys, for building links.
+    # The query string minus `except`. A keyset position (after/before) never carries over: it belongs to one listing.
     def preserved_params(*except)
-      request.query_parameters.except(*except.map(&:to_s))
+      request.query_parameters.except("after", "before", *except.map(&:to_s))
     end
   end
 end
