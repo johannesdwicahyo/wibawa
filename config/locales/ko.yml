@@ -159,3 +159,6 @@ ko:
       per_page_option: "페이지당 %{count}개"
       summary: "%{total}개 중 %{from}–%{to}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "약 %{total}개 중 %{from}–%{to}"
+      total: "총 %{total}개"
+      total_about: "약 %{total}개"

@@ -67,7 +67,7 @@ RSpec.describe Wibawa::Resource do
     expect(r.index_columns.map(&:name)).to eq(%i[id total items])
     expect(r.index_columns.first.link?).to be_truthy
     expect(r.index_columns.last.label).to eq("Items")
-    expect(r.index_options).to eq({ per_page: 25, sort: "created_at desc", count: false, density: nil })
+    expect(r.index_options).to eq({ per_page: 25, sort: "created_at desc", count: false, density: nil, paging: nil })
     expect(r.row_actions[:only]).to eq([ :show ])
   end
 

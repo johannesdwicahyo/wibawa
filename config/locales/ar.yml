@@ -174,3 +174,6 @@ ar:
       per_page_option: "%{count} في الصفحة"
       summary: "%{from}–%{to} من %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} من نحو %{total}"
+      total: "المجموع %{total}"
+      total_about: "المجموع نحو %{total}"
