@@ -112,6 +112,18 @@ module Wibawa
       search_term.present? || filter_values.values.any? { |v| Array(v).any?(&:present?) }
     end
 
+    # [primary key attribute, descending?] when the list is ordered by its primary key
+    # and nothing else, which is what keyset paging needs; nil otherwise.
+    def keyset_order
+      return unless model.primary_key && relation.order_values.size == 1
+
+      node = relation.order_values.first
+      return unless node.is_a?(Arel::Nodes::Ordering) && node.expr.is_a?(Arel::Attributes::Attribute)
+      return unless node.expr.name.to_s == model.primary_key && node.expr.relation.name.to_s == model.table_name
+
+      [ node.expr, node.descending? ]
+    end
+
     def sort_key = params[:sort].presence
     def sort_direction = params[:direction] == "asc" ? :asc : :desc
 

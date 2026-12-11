@@ -177,3 +177,6 @@ ja:
       per_page_option: "%{count}件/ページ"
       summary: "%{from}–%{to} / %{total}件"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "約%{total}件中 %{from}–%{to}件"
+      total: "全%{total}件"
+      total_about: "約%{total}件"

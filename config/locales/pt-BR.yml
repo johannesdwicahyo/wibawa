@@ -180,3 +180,6 @@ pt-BR:
       per_page_option: "%{count} por página"
       summary: "%{from}–%{to} de %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} de aproximadamente %{total}"
+      total: "%{total} no total"
+      total_about: "Aproximadamente %{total} no total"

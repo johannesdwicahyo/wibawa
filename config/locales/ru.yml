@@ -186,3 +186,6 @@ ru:
       per_page_option: "%{count} на странице"
       summary: "%{from}–%{to} из %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} из примерно %{total}"
+      total: "Всего: %{total}"
+      total_about: "Всего: около %{total}"

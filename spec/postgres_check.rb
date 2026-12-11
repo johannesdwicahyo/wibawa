@@ -317,6 +317,27 @@ ensure
   Wibawa.config.authorization = nil
 end
 
+check("keyset paging on UUID keys, and the planner's estimate") do
+  resource = Wibawa.registry.fetch("orders")
+  saved = resource.instance_variable_get(:@index)
+  resource.index(per_page: 1, paging: :keyset, count: :estimate)
+  ActiveRecord::Base.connection.execute("ANALYZE orders")
+  seen = []
+  path = "/ops/orders"
+  while path && seen.size < 20
+    body = request(:get, path).body
+    seen << body[%r{href="/ops/orders/([0-9a-f-]{36})"}, 1]
+    path = body[/<a[^>]*href="([^"]*)"[^>]*rel="next"/, 1]&.then { |href| CGI.unescapeHTML(href) }
+  end
+  expected = Order.unscoped.order(id: :desc).pluck(:id)
+  estimate = Wibawa::Paginator.new(Order.unscoped.all, page: 1, per_page: 1, count: :estimate)
+  if seen != expected then "paged #{seen.size} of #{expected.size}, in another order"
+  elsif !estimate.estimated? || !estimate.total_count.between?(1, expected.size * 10) then "estimate #{estimate.total_count.inspect}"
+  end
+ensure
+  resource&.instance_variable_set(:@index, saved)
+end
+
 ActiveRecord::Base.connection_pool.disconnect!
 cleanup = PG.connect(ENV["DATABASE_URL"].sub(%r{/[^/]*\z}, "/postgres"))
 cleanup.exec(%(DROP DATABASE IF EXISTS "#{ENV['DATABASE_URL'][%r{/([^/?]+)(\?|\z)}, 1]}"))

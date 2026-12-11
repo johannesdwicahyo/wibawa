@@ -92,10 +92,14 @@ module Wibawa
     end
 
     #   index density: :compact   # 32 px rows instead of 40
-    def index(per_page: nil, sort: nil, count: true, density: nil, &block)
+    #   index count: :estimate    # PostgreSQL's row estimate instead of COUNT(*)
+    #   index paging: :keyset     # "after id N" instead of OFFSET, while the list is ordered by id
+    def index(per_page: nil, sort: nil, count: true, density: nil, paging: nil, &block)
       raise Error, "Unknown density #{density.inspect} (use :compact)" unless [ nil, :compact, "compact" ].include?(density)
+      raise Error, "Unknown count #{count.inspect} (use true, false or :estimate)" unless [ true, false, :estimate ].include?(count)
+      raise Error, "Unknown paging #{paging.inspect} (use :keyset)" unless [ nil, :offset, :keyset ].include?(paging)
 
-      @index = IndexBuilder.new(per_page: per_page, sort: sort, count: count, density: density)
+      @index = IndexBuilder.new(per_page: per_page, sort: sort, count: count, density: density, paging: paging)
       @index.instance_eval(&block) if block
     end
 
@@ -233,7 +237,7 @@ module Wibawa
     end
 
     def index_options
-      { per_page: nil, sort: nil, count: true, density: nil }.merge(@index&.options || {})
+      { per_page: nil, sort: nil, count: true, density: nil, paging: nil }.merge(@index&.options || {})
     end
 
     def index_columns
