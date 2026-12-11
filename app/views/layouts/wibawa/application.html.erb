@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" class="h-full">
+<html lang="<%= I18n.locale %>" dir="<%= Wibawa::Util.rtl? ? "rtl" : "ltr" %>" class="h-full">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,11 +33,11 @@
   </head>
 
   <body class="h-full bg-canvas font-sans text-ink antialiased">
-    <a href="#wb-main" data-wb-skip class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:ring-1 focus:ring-line"><%= t("wibawa.skip_to_content") %></a>
+    <a href="#wb-main" data-wb-skip class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:ring-1 focus:ring-line"><%= t("wibawa.skip_to_content") %></a>
     <%= render wibawa_component(:sidebar, Wibawa::SidebarComponent).new(current_key: params[:resource]) %>
     <%= render wibawa_component(:command_palette, Wibawa::CommandPaletteComponent).new %>
 
-    <div class="lg:pl-64 lg:rail:pl-14">
+    <div class="lg:ps-64 lg:rail:ps-14">
       <%= render wibawa_component(:topbar, Wibawa::TopbarComponent).new %>
 
       <main id="wb-main" tabindex="-1" class="outline-none mx-auto max-w-[1600px] px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">

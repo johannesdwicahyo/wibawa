@@ -66,7 +66,7 @@ module Wibawa
       # The cell's version is one class (src/wibawa.css): it is on every row.
       return "wb-pin" unless surface == :header
 
-      "max-sm:sticky max-sm:left-0 max-sm:max-w-40 max-sm:overflow-hidden max-sm:text-ellipsis max-sm:whitespace-nowrap max-sm:bg-surface-2"
+      "max-sm:sticky max-sm:start-0 max-sm:max-w-40 max-sm:overflow-hidden max-sm:text-ellipsis max-sm:whitespace-nowrap max-sm:bg-surface-2"
     end
 
     def sortable?(column) = column.sort_expression(model).present?

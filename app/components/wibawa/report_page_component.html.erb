@@ -47,16 +47,16 @@
             <span class="<%= class_names('max-w-48 self-start truncate text-ink-2', gap) %>" style="grid-row: span <%= marks.size %>"><%= label %></span>
             <% marks.each_with_index do |(one, raw, percent), index| %>
               <span class="<%= class_names('h-2.5', gap => index.zero?) %>" title="<%= label %>, <%= one.label %>: <%= chart_text(raw, one) %>">
-                <span class="block h-full min-w-px rounded-r" style="width: <%= percent %>%; background: <%= one.color %>"></span>
+                <span class="block h-full min-w-px rounded-e" style="width: <%= percent %>%; background: <%= one.color %>"></span>
               </span>
-              <span class="<%= class_names('text-right tabular-nums text-ink', gap => index.zero?) %>"><%= chart_value(raw, one) %></span>
+              <span class="<%= class_names('text-end tabular-nums text-ink', gap => index.zero?) %>"><%= chart_value(raw, one) %></span>
             <% end %>
           <% end %>
         </div>
       <% else %>
         <%# The SVG stretches with the card; labels and the hover layer are HTML so they never distort. %>
-        <div class="flex gap-3">
-          <div class="flex h-56 flex-col justify-between text-right text-xs tabular-nums text-ink-2">
+        <div class="flex gap-3" dir="ltr"><%# a time series runs left to right in every language %>
+          <div class="flex h-56 flex-col justify-between text-end text-xs tabular-nums text-ink-2">
             <% y_ticks.each do |tick| %><span><%= chart_value(tick) %></span><% end %>
           </div>
           <div class="min-w-0 flex-1">
@@ -72,18 +72,18 @@
               <div class="absolute inset-0 flex">
                 <% line_points.each_with_index do |point, index| %>
                   <div class="group/point relative flex-1">
-                    <span class="absolute inset-y-0 left-1/2 hidden w-px bg-ink-3 group-hover/point:block"></span>
+                    <span class="absolute inset-y-0 start-1/2 hidden w-px bg-ink-3 group-hover/point:block"></span>
                     <% point.marks.each do |one, _raw, y| %>
-                      <span class="absolute left-1/2 hidden size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full ring-2 ring-surface group-hover/point:block" style="bottom: <%= y %>%; background: <%= one.color %>"></span>
+                      <span class="absolute start-1/2 hidden size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full ring-2 ring-surface group-hover/point:block" style="bottom: <%= y %>%; background: <%= one.color %>"></span>
                     <% end %>
                     <div class="<%= class_names('pointer-events-none absolute -top-2 z-10 hidden -translate-y-full whitespace-nowrap rounded-control bg-ink px-2 py-1 text-xs text-surface group-hover/point:block',
-                                                index < line_points.size / 2 ? 'left-1/2' : 'right-1/2') %>">
+                                                index < line_points.size / 2 ? 'start-1/2' : 'end-1/2') %>">
                       <% if series.one? %>
                         <%= point.label %>: <span class="tabular-nums"><%= chart_text(point.marks[0][1]) %></span>
                       <% else %>
                         <p class="font-medium"><%= point.label %></p>
                         <% point.marks.each do |one, raw, _y| %>
-                          <p class="flex items-center gap-1.5"><span class="size-2 rounded-sm" style="background: <%= one.color %>"></span><%= one.label %><span class="ml-auto pl-3 tabular-nums"><%= chart_text(raw, one) %></span></p>
+                          <p class="flex items-center gap-1.5"><span class="size-2 rounded-sm" style="background: <%= one.color %>"></span><%= one.label %><span class="ms-auto ps-3 tabular-nums"><%= chart_text(raw, one) %></span></p>
                         <% end %>
                       <% end %>
                     </div>

@@ -79,7 +79,7 @@ module Wibawa
     end
 
     def chip(label, id)
-      content_tag(:li, class: "inline-flex max-w-full items-center gap-1 rounded-control bg-surface-2 py-1 pl-2.5 pr-1 text-sm text-ink ring-1 ring-line") do
+      content_tag(:li, class: "inline-flex max-w-full items-center gap-1 rounded-control bg-surface-2 py-1 ps-2.5 pe-1 text-sm text-ink ring-1 ring-line") do
         safe_join([
           content_tag(:span, label, class: "truncate"),
           hidden_input(id),

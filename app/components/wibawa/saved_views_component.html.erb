@@ -3,7 +3,7 @@
     <%= icon("eye", size: "size-4") %><%= current&.name || t("wibawa.views") %>
   </summary>
 
-  <div class="absolute left-0 top-full z-30 mt-2 max-h-[70vh] w-80 overflow-y-auto rounded-card bg-surface p-2 shadow-lg ring-1 ring-line
+  <div class="absolute start-0 top-full z-30 mt-2 max-h-[70vh] w-80 overflow-y-auto rounded-card bg-surface p-2 shadow-lg ring-1 ring-line
               max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:mt-0 max-sm:w-auto max-sm:rounded-b-none">
     <% if views.empty? %>
       <p class="px-2 py-3 text-sm text-ink-2"><%= t("wibawa.no_views") %></p>
@@ -12,14 +12,14 @@
         <% views.each do |view| %>
           <li class="relative">
             <%= link_to url_for_view(view), "aria-current": (view == current ? "true" : nil),
-                  class: class_names("flex min-w-0 items-center gap-2 rounded-control px-2 py-2 text-sm text-ink hover:bg-surface-2", "font-semibold" => view == current, "pr-10" => own?(view)) do %>
+                  class: class_names("flex min-w-0 items-center gap-2 rounded-control px-2 py-2 text-sm text-ink hover:bg-surface-2", "font-semibold" => view == current, "pe-10" => own?(view)) do %>
               <span class="truncate"><%= view.name %></span>
               <% if view.default_view && own?(view) %><span class="<%= badge_class %>"><%= t("wibawa.default_view") %></span><% end %>
               <% if view.shared %><span class="<%= badge_class %>"><%= t("wibawa.shared_view") %></span><% end %>
             <% end %>
             <% if own?(view) %>
               <details data-wb-view-edit>
-                <summary class="<%= wibawa_button_class(:ghost, "absolute right-1 top-1 cursor-pointer list-none p-1.5 [&::-webkit-details-marker]:hidden") %>" aria-label="<%= t("wibawa.edit_view", name: view.name) %>">
+                <summary class="<%= wibawa_button_class(:ghost, "absolute end-1 top-1 cursor-pointer list-none p-1.5 [&::-webkit-details-marker]:hidden") %>" aria-label="<%= t("wibawa.edit_view", name: view.name) %>">
                   <%= icon("pencil", size: "size-4") %>
                 </summary>
                 <div class="mb-2 space-y-3 rounded-control bg-surface-2 p-3">

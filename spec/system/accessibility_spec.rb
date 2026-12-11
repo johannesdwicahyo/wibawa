@@ -42,6 +42,33 @@ RSpec.describe "Wibawa accessibility", type: :system do
     "custom page" => "/admin/pages/maintenance"
   }.freeze
 
+  describe "right to left (Arabic)" do
+    # The server's threads may already have a locale of their own, so every thread is made to read Arabic.
+    before { allow_any_instance_of(I18n::Config).to receive(:locale).and_return(:ar) }
+
+    def box(selector) = page.evaluate_script("(({ left, right }) => [left, right])(document.querySelector('#{selector}').getBoundingClientRect())")
+
+    it "mirrors the layout, and every page passes axe" do
+      page.current_window.resize_to(390, 800)
+      visit "/admin/orders"
+      expect(page).to have_css("html[dir=rtl][lang=ar]")
+      expect(box("[data-wb-sidebar]")[0]).to be >= 390                 # closed: off the right edge, not the left
+      find("[data-wb-sidebar-open]").click
+      expect(page).to have_css("[data-wb-sidebar]:not(.-translate-x-full)")
+      sleep 0.3 # the slide
+      expect(box("[data-wb-sidebar]")[1]).to be_within(1).of(390)       # open: against the right edge
+      expect(box("[data-wb-sidebar-open]")[0]).to be > 300               # the menu button is on the right too
+
+      page.current_window.resize_to(1280, 900)
+      found = PAGES.flat_map do |name, path|
+        visit format(path, id: order.id, customer: order.customer_id)
+        violations.map { |violation| "#{name}: #{violation}" }
+      end
+      expect(found).to eq([])
+      expect(box("[data-wb-sidebar]")[1]).to be_within(1).of(1280)
+    end
+  end
+
   { "desktop" => [ 1280, 900 ], "phone" => [ 390, 800 ] }.each do |size, (width, height)|
     %w[light dark].each do |theme|
       it "has no axe violations on any page (#{size}, #{theme})" do

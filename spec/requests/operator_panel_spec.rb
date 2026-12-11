@@ -24,7 +24,7 @@ RSpec.describe "Wibawa as an operator panel", type: :request do
       Wibawa.resource(Order) { index { column :number and column :total, as: :cents } }
       get "/admin/orders"
       expect(response.body).to include("Rp 15.000")
-      expect(response.body).to match(/<td class="[^"]*text-right[^"]*"><span[^>]*>Rp 15\.000/)
+      expect(response.body).to match(/<td class="[^"]*text-end[^"]*"><span[^>]*>Rp 15\.000/)
 
       expect(Wibawa::Column.new(:total_cents, { as: :cents }, nil).label).to eq("Total")
       expect(Wibawa::Column.new(:total_cents, {}, nil).label).to eq("Total cents")

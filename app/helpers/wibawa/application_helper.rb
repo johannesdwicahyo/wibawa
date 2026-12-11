@@ -62,7 +62,7 @@ module Wibawa
       stroke = %w[grip more].include?(name.to_s) ? "2.5" : "1.5"
       tag.svg(tag.path(d: path), viewBox: "0 0 20 20", fill: "none", stroke: "currentColor",
                                  "stroke-width": stroke, "stroke-linecap": "round", "stroke-linejoin": "round",
-                                 "aria-hidden": "true", class: [ size, "shrink-0", binding.local_variable_get(:class) ].compact.join(" "))
+                                 "aria-hidden": "true", class: [ size, "shrink-0", ("rtl:-scale-x-100" if name.to_s.start_with?("chevron-")), binding.local_variable_get(:class) ].compact.join(" "))
     end
 
     # For an icon repeated on every row of a table: its drawing goes on the page
@@ -96,7 +96,7 @@ module Wibawa
       return change.to_s unless change.is_a?(Array)
 
       old, new = change.map { |value| value.nil? || value == "" ? wibawa_presenter.empty : truncate(value.to_s, length: 80) }
-      safe_join([ old, content_tag(:span, "→", class: "px-1 text-ink-2", "aria-label": t("wibawa.history.became")), new ])
+      safe_join([ old, content_tag(:span, Wibawa::Util.rtl? ? "←" : "→", class: "px-1 text-ink-2", "aria-label": t("wibawa.history.became")), new ])
     end
 
     def wibawa_button_class(style = :secondary, extra = nil)

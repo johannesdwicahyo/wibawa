@@ -17,6 +17,9 @@ module Wibawa
     # ponytail: German is the one shipped locale that capitalises nouns; a key per locale when a second one does.
     def lowercase(name) = I18n.locale.to_s.start_with?("de") ? name.to_s : name.to_s.downcase
 
+    # Whether the current language is written right to left.
+    def rtl? = %w[ar fa he ur].include?(I18n.locale.to_s.split("-").first)
+
     def pluralize(str)
       return str.pluralize if str.respond_to?(:pluralize)
 

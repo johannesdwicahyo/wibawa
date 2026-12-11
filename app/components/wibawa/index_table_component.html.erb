@@ -4,7 +4,7 @@
 
     <div data-wb-batch-bar hidden
          class="flex flex-wrap items-center gap-2 border-b border-line bg-primary/[0.06] px-4 py-2.5 dark:bg-primary/15">
-      <p class="mr-2 text-sm font-medium text-ink" aria-live="polite">
+      <p class="me-2 text-sm font-medium text-ink" aria-live="polite">
         <span data-wb-selected-count>0</span> <%= t("wibawa.selected") %>
       </p>
       <% batch_actions.each do |action| %>
@@ -38,16 +38,16 @@
       <% end %>
       <table class="min-w-full text-sm">
         <thead class="sticky top-0 z-10">
-          <tr class="bg-surface-2 text-left">
+          <tr class="bg-surface-2 text-start">
             <% if selectable? %>
-              <th scope="col" class="<%= th_class('w-10 py-2.5 pl-4 pr-1') %>">
+              <th scope="col" class="<%= th_class('w-10 py-2.5 ps-4 pe-1') %>">
                 <input type="checkbox" data-wb-select-all aria-label="<%= t('wibawa.select_all') %>"
                        class="size-4 rounded border-line text-primary accent-[var(--color-primary)]">
               </th>
             <% end %>
             <% columns.each do |column| %>
               <th scope="col" aria-sort="<%= aria_sort(column) %>"
-                  class="<%= th_class('whitespace-nowrap px-4 py-2.5 font-medium text-ink-2', pinned(column, :header), 'text-right' => numeric?(column)) %>">
+                  class="<%= th_class('whitespace-nowrap px-4 py-2.5 font-medium text-ink-2', pinned(column, :header), 'text-end' => numeric?(column)) %>">
                 <% if sortable?(column) %>
                   <%= link_to sort_url(column), class: class_names("group inline-flex items-center gap-1 hover:text-ink", "flex-row-reverse" => numeric?(column), "text-ink" => sorted?(column)) do %>
                     <%= column.label %>
@@ -65,17 +65,17 @@
           <% records.each do |record| %>
             <tr class="group/row wb-row">
               <% if selectable? %>
-                <td class="w-10 <%= row_pad %> pl-4 pr-1">
+                <td class="w-10 <%= row_pad %> ps-4 pe-1">
                   <input type="checkbox" name="ids[]" value="<%= record.id %>" form="<%= batch_form_id %>" data-wb-select
                          aria-label="<%= t('wibawa.select_record', name: presenter.display_name(record)) %>"
                          class="wb-check">
                 </td>
               <% end %>
               <% columns.each do |column| %>
-                <td class="<%= class_names('px-4 align-middle text-ink', row_pad, pinned(column, :cell), 'text-right' => numeric?(column), 'max-w-xs' => !numeric?(column)) %>"><%= cell(record, column) %></td>
+                <td class="<%= class_names('px-4 align-middle text-ink', row_pad, pinned(column, :cell), 'text-end' => numeric?(column), 'max-w-xs' => !numeric?(column)) %>"><%= cell(record, column) %></td>
               <% end %>
               <% if row_actions? %>
-                <td class="whitespace-nowrap px-3 py-0 text-right">
+                <td class="whitespace-nowrap px-3 py-0 text-end">
                   <div class="wb-row-actions">
                     <%= custom_row_actions(record) %>
                     <% if show_row_action?(:show) && wibawa_authorized?(:show, record) %>

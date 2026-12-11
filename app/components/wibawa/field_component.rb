@@ -182,7 +182,7 @@ module Wibawa
       many = attachment.macro == :has_many_attached
       current = record.public_send(name)
       input = form.file_field(attribute, multiple: many, class: "block w-full text-sm text-ink-2 " \
-                                                            "file:mr-3 file:rounded-control file:border-0 file:bg-surface-2 file:px-3 file:py-2 " \
+                                                            "file:me-3 file:rounded-control file:border-0 file:bg-surface-2 file:px-3 file:py-2 " \
                                                             "file:text-sm file:font-semibold file:text-ink hover:file:bg-line " \
                                                             "")
       return input unless current.attached?

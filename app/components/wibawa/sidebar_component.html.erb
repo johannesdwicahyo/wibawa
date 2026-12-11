@@ -1,13 +1,13 @@
 <div data-wb-sidebar-backdrop class="fixed inset-0 z-30 hidden bg-scrim lg:hidden"></div>
 
 <aside data-wb-sidebar
-       class="wb-sidebar fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col lg:rail:w-14 bg-rail text-on-rail transition-transform duration-200 lg:translate-x-0">
+       class="wb-sidebar fixed inset-y-0 start-0 z-40 flex w-64 -translate-x-full flex-col lg:rail:w-14 bg-rail text-on-rail transition-transform duration-200 lg:translate-x-0">
   <div class="flex h-16 shrink-0 items-center gap-3 px-5 lg:rail:px-3">
     <%= link_to root_path, title: title, class: "flex min-w-0 items-center gap-3 rounded-control" do %>
       <span class="grid size-8 shrink-0 place-items-center rounded-control bg-on-rail text-sm font-bold text-rail"><%= default_title? ? helpers.wibawa_mark : initials %></span>
       <span class="truncate text-[0.9375rem] font-semibold tracking-tight lg:rail:hidden"><%= title %></span>
     <% end %>
-    <button type="button" data-wb-sidebar-close class="ml-auto rounded-control p-1 text-on-rail/70 hover:text-on-rail lg:hidden" aria-label="<%= t('wibawa.close_menu') %>">
+    <button type="button" data-wb-sidebar-close class="ms-auto rounded-control p-1 text-on-rail/70 hover:text-on-rail lg:hidden" aria-label="<%= t('wibawa.close_menu') %>">
       <%= icon("x") %>
     </button>
   </div>
@@ -16,7 +16,7 @@
     <button type="button" data-wb-palette-open title="<%= t('wibawa.search') %>"
             class="flex w-full items-center gap-3 rounded-control bg-on-rail/[0.07] px-2.5 py-2 text-sm text-on-rail/70 transition-colors hover:bg-on-rail/12 hover:text-on-rail lg:rail:justify-center lg:rail:px-0">
       <%= icon("search", size: "size-4") %>
-      <span class="flex-1 text-left lg:rail:hidden"><%= t("wibawa.search") %></span>
+      <span class="flex-1 text-start lg:rail:hidden"><%= t("wibawa.search") %></span>
       <kbd data-wb-palette-kbd class="font-sans text-xs text-on-rail/70 lg:rail:hidden">Ctrl K</kbd>
     </button>
   </div>
