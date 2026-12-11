@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `kanban :status`: the list as a board beside the table. Cards move by drag and drop or from a "Move to" menu, as an update under the same authorization and audit log
+- `index paging: :keyset`: pages by id instead of OFFSET, so a deep page is as quick as the first
+- `index count: :estimate`: PostgreSQL's row estimate instead of `COUNT(*)`
 - Nine more interface languages: French, German, Spanish, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese
 - Arabic, with the whole layout mirrored right to left: `<html dir>` follows the locale, spacing and positions use logical (start/end) classes, chevrons flip and the phone sidebar slides in from the right
 

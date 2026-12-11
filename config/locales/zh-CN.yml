@@ -169,3 +169,6 @@ zh-CN:
       per_page_option: "每页 %{count} 条"
       summary: "第 %{from}–%{to} 条，共 %{total} 条"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "约 %{total} 条中的第 %{from}–%{to} 条"
+      total: "共 %{total} 条"
+      total_about: "约 %{total} 条"

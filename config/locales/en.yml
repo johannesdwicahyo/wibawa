@@ -172,3 +172,6 @@ en:
       per_page_option: "%{count} per page"
       summary: "%{from}–%{to} of %{total}"
       summary_uncounted: "%{from}–%{to}"
+      summary_about: "%{from}–%{to} of about %{total}"
+      total: "%{total} in all"
+      total_about: "About %{total} in all"
