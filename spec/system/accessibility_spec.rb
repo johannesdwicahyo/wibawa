@@ -35,6 +35,7 @@ RSpec.describe "Wibawa accessibility", type: :system do
     "kanban" => "/admin/orders?view=kanban",
     "calendar" => "/admin/orders?view=calendar",
     "gallery" => "/admin/products?view=gallery",
+    "map" => "/admin/stores?view=map",
     "show" => "/admin/orders/%<id>s",
     "show with history" => "/admin/customers/%<customer>s",
     "form" => "/admin/orders/%<id>s/edit",
@@ -208,12 +209,12 @@ RSpec.describe "Wibawa accessibility", type: :system do
   end
 
   # Elements that cut off their own text: content wider or taller than a box that hides overflow.
-  # Marked truncation (an ellipsis, a scroll area) is deliberate and left out.
+  # Marked truncation (an ellipsis, a scroll area, a map that pans) is deliberate and left out.
   CLIPPED = <<~JS.freeze
     [...document.querySelectorAll("main *, [data-wb-sidebar] *")].filter((el) => {
       if (!el.childNodes.length || !el.offsetParent || !el.textContent.trim()) return false
       const style = getComputedStyle(el)
-      if (style.textOverflow === "ellipsis" || el.closest(".sr-only, .truncate, [hidden]")) return false
+      if (style.textOverflow === "ellipsis" || el.closest(".sr-only, .truncate, [hidden], .leaflet-container")) return false
       const hidesX = ["hidden", "clip"].includes(style.overflowX), hidesY = ["hidden", "clip"].includes(style.overflowY)
       return (hidesX && el.scrollWidth > el.clientWidth + 1) || (hidesY && el.scrollHeight > el.clientHeight + 1)
     }).map((el) => el.tagName.toLowerCase() + "." + [...el.classList].slice(0, 3).join(".") + ": " + el.textContent.trim().slice(0, 30))

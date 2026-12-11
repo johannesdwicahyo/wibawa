@@ -82,6 +82,7 @@ ar:
       kanban: "لوحة"
       calendar: "التقويم"
       gallery: "معرض"
+      map: "خريطة"
     calendar:
       months: "الأشهر"
       previous: "الشهر السابق"
@@ -89,6 +90,9 @@ ar:
       today: "اليوم"
       more: "+%{count} أخرى"
       empty: "لا شيء هذا الشهر."
+    map:
+      places: "الأماكن (%{count})"
+      none: "لا يوجد موقع لأي منها."
     kanban:
       move: "نقل إلى"
       move_record: "نقل %{name} إلى"

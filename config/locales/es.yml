@@ -78,6 +78,7 @@ es:
       kanban: "Tablero"
       calendar: "Calendario"
       gallery: "Galería"
+      map: "Mapa"
     calendar:
       months: "Meses"
       previous: "Mes anterior"
@@ -85,6 +86,9 @@ es:
       today: "Hoy"
       more: "+%{count} más"
       empty: "Nada este mes."
+    map:
+      places: "Lugares (%{count})"
+      none: "Ninguno tiene ubicación."
     kanban:
       move: "Mover a"
       move_record: "Mover %{name} a"

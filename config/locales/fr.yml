@@ -78,6 +78,7 @@ fr:
       kanban: "Kanban"
       calendar: "Calendrier"
       gallery: "Galerie"
+      map: "Carte"
     calendar:
       months: "Mois"
       previous: "Mois précédent"
@@ -85,6 +86,9 @@ fr:
       today: "Aujourd’hui"
       more: "+%{count} de plus"
       empty: "Rien ce mois-ci."
+    map:
+      places: "Lieux (%{count})"
+      none: "Aucun n’a de position."
     kanban:
       move: "Déplacer vers"
       move_record: "Déplacer %{name} vers"

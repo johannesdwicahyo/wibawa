@@ -30,6 +30,9 @@ Wibawa.configure do |config|
   # config.authorization = :pundit
   # config.policy_namespace = :admin   # Admin::UserPolicy, beside your app's own UserPolicy
 
+  # Map views (`map latitude:, longitude:`) need a tile service your app may use:
+  # config.map_tiles = { url: "https://tiles.example.com/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors" }
+
   # Sign-out link in the sidebar.
   # config.logout_path = -> { main_app.session_path }
   # config.logout_method = :delete

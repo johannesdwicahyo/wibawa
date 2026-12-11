@@ -78,6 +78,7 @@ it:
       kanban: "Bacheca"
       calendar: "Calendario"
       gallery: "Galleria"
+      map: "Mappa"
     calendar:
       months: "Mesi"
       previous: "Mese precedente"
@@ -85,6 +86,9 @@ it:
       today: "Oggi"
       more: "+%{count} altri"
       empty: "Niente questo mese."
+    map:
+      places: "Luoghi (%{count})"
+      none: "Nessuno ha una posizione."
     kanban:
       move: "Sposta in"
       move_record: "Sposta %{name} in"

@@ -52,6 +52,8 @@
 <% elsif display == :gallery %>
   <%= render wibawa_component(:gallery, Wibawa::GalleryComponent).new(resource: resource, records: page.records, query: query) %>
   <%= render wibawa_component(:pagination, Wibawa::PaginationComponent).new(page: page, form_id: form_id) %>
+<% elsif display == :map %>
+  <%= render wibawa_component(:map, Wibawa::MapComponent).new(resource: resource, query: query) %>
 <% elsif display == :calendar %>
   <%= render wibawa_component(:calendar, Wibawa::CalendarComponent).new(resource: resource, query: query, month: query.params[:month]) %>
 <% else %>

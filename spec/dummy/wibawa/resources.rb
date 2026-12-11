@@ -101,3 +101,7 @@ end
 Wibawa.resource Product do
   gallery :photo
 end
+
+Wibawa.resource Store do
+  map latitude: :latitude, longitude: :longitude
+end

@@ -78,6 +78,7 @@ id:
       kanban: "Papan"
       calendar: "Kalender"
       gallery: "Galeri"
+      map: "Peta"
     calendar:
       months: "Bulan"
       previous: "Bulan sebelumnya"
@@ -85,6 +86,9 @@ id:
       today: "Hari ini"
       more: "+%{count} lagi"
       empty: "Tidak ada apa-apa bulan ini."
+    map:
+      places: "Lokasi (%{count})"
+      none: "Tidak ada yang punya posisi."
     kanban:
       move: "Pindah ke"
       move_record: "Pindahkan %{name} ke"

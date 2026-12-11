@@ -171,6 +171,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `kanban field, columns:, card:, limit:` | The list as a board beside the table. See [Kanban](#kanban). |
 | `calendar field` | The list on a month grid by a date or datetime column. See [Calendar](#calendar). |
 | `gallery field, card:` | The list as picture cards, from an attachment or an image URL column. See [Gallery](#gallery). |
+| `map latitude:, longitude:` | The list as points on a map, once `config.map_tiles` is set. See [Map](#map). |
 | `index per_page:, sort:, count:, density:` | `count: false` skips `COUNT(*)` on huge tables. `density: :compact` gives 32 px rows. |
 | `column name, as:, label:, sortable:, link:, &block` | Formats: `:money`, `:cents` (money stored as an integer of hundredths: `total_cents` 1500000 shows as 15,000.00, under the label "Total"), `:badge`, `:boolean`, `:date`, `:datetime`, `:time_ago`, `:number`, `:percentage`, `:email`, `:url`, `:image`, `:text`, `:json`, `:tags`. |
 | `actions only:, &block` | Row buttons. The block adds your own links. |
@@ -374,6 +375,25 @@ end
 ```
 
 A **Gallery** choice joins the switch: a grid of cards, each with the record's picture, its name and the fields in `card:` (by default, the list's first two columns). The whole card opens the record. It is paged, searched and filtered like the table. A record with no picture shows a plain icon. The picture is the original upload, shown cropped to a square, so very large uploads are worth a smaller variant of your own: override the component's `image_src`.
+
+## Map
+
+```ruby
+Wibawa.resource Store do
+  map latitude: :lat, longitude: :lng
+end
+```
+
+```ruby
+# config/initializers/wibawa.rb: a tile service your app is allowed to use, with the credit it asks for
+config.map_tiles = { url: "https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=#{ENV['MAPTILER_KEY']}",
+                     attribution: "© MapTiler © OpenStreetMap contributors", max_zoom: 19 }
+```
+
+A **Map** choice joins the switch once `config.map_tiles` is set. Until then the choice is not offered and no map is drawn, because a map shows each viewer's area to the tile service and most services need a key or an agreement. OpenStreetMap's own tile servers are not for application traffic.
+
+- The records with both columns filled are drawn as points, up to 1,000, under the same search, filters and scope. A point's popup links to the record. Below the map, the same places are listed as links, for the keyboard and for screen readers.
+- The map script is [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause, its licence at `app/assets/vendor/wibawa/leaflet-LICENSE`). It ships inside the gem and loads only on a map page, so the only outside requests are to your tile URL. Allow that host for images in your Content Security Policy.
 
 ## Command palette
 
@@ -589,7 +609,7 @@ What this is not: an authorization server. There is no consent screen, client re
   config.components[:index_table] = "Admin::IndexTableComponent"
   ```
 
-  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `kanban`, `calendar`, `gallery`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
+  Components: `sidebar`, `topbar`, `page_header`, `flash`, `index_page`, `scopes`, `filters`, `index_table`, `kanban`, `calendar`, `gallery`, `map`, `table`, `pagination`, `saved_views`, `show_page`, `form_page`, `field`, `nested_fields`, `combobox`, `combobox_options`, `import_page`, `import_result`, `import_status`, `action_input_page`, `dashboard`, `report_page`, `custom_page`, `error_page`, `command_palette`, `search_results`. That is every page and every part of one; only the layout file around them is not a component. [docs/components.md](docs/components.md) has a worked example for each.
 
 ## Performance
 

@@ -3,11 +3,13 @@
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -i ./src/wibawa.css -o ./app/assets/builds/wibawa.css --minify",
-    "watch:css": "tailwindcss -i ./src/wibawa.css -o ./app/assets/builds/wibawa.css --watch"
+    "watch:css": "tailwindcss -i ./src/wibawa.css -o ./app/assets/builds/wibawa.css --watch",
+    "vendor:leaflet": "cp node_modules/leaflet/dist/leaflet.css app/assets/vendor/wibawa/ && cp node_modules/leaflet/dist/images/* app/assets/vendor/wibawa/images/ && cp node_modules/leaflet/LICENSE app/assets/vendor/wibawa/leaflet-LICENSE && sed \"s|//# sourceMappingURL=leaflet.js.map||\" node_modules/leaflet/dist/leaflet.js > app/assets/vendor/wibawa/leaflet.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.0",
     "axe-core": "^4.14.1",
+    "leaflet": "1.9.4",
     "tailwindcss": "^4.1.0"
   }
 }

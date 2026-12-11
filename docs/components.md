@@ -268,6 +268,25 @@ module Admin
 end
 ```
 
+### map
+
+The map an index page shows when the resource has `map` and `config.map_tiles` is set: the points, and the same places listed as links under it.
+
+Receives: `resource:`, `query:`. Worth overriding: `records`, `points`, `name(record)`, `tiles`, `MAX`.
+
+Example: only places with a name.
+
+```ruby
+# app/components/admin/map_component.rb
+module Admin
+  class MapComponent < Wibawa::MapComponent
+    def records = super.select { |record| name(record).present? }
+  end
+end
+```
+
+If you copy the template, keep the element with the `data-wb-map` attributes from `map_data`: the script draws into it.
+
 ### pagination
 
 The bar under a table: the "1 to 50 of 240" summary, the page size and the previous and next links. Reports use it too.

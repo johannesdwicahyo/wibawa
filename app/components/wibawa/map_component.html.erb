@@ -1,0 +1,17 @@
+<%= stylesheet_link_tag "wibawa/leaflet" %>
+<div class="<%= card_class %> overflow-hidden">
+  <%# The list after the map holds the same places as links, for the keyboard and screen readers. %>
+  <%= tag.div class: "h-[28rem] w-full bg-surface-2", role: "region", aria: { label: t("wibawa.display.map") }, data: map_data %>
+  <section class="border-t border-line px-4 py-3" aria-labelledby="wb-map-places">
+    <h2 id="wb-map-places" class="text-xs font-medium text-ink-2"><%= t("wibawa.map.places", count: records.size) %></h2>
+    <% if records.empty? %>
+      <p class="mt-1 text-sm text-ink-2"><%= t("wibawa.map.none") %></p>
+    <% else %>
+      <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <% records.each do |record| %>
+          <li><% url = record_url(record) %><%= url ? link_to(name(record), url, class: "text-ink hover:underline underline-offset-4") : name(record) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

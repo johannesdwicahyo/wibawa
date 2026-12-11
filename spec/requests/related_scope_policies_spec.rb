@@ -127,6 +127,8 @@ RSpec.describe "Wibawa and related records, with real policies", type: :request 
       stub_const("LineItemPolicy::Scope", Class.new(ApplicationPolicy::Scope) { def resolve = scope.where.not(product: "Secret") })
       stub_const("ProductPolicy", Class.new(ApplicationPolicy))
       stub_const("ProductPolicy::Scope", Class.new(ApplicationPolicy::Scope))
+      stub_const("StorePolicy", Class.new(ApplicationPolicy))
+      stub_const("StorePolicy::Scope", Class.new(ApplicationPolicy::Scope))
       stub_const("Wibawa::ReportPolicy", Class.new(ApplicationPolicy))
       stub_const("Wibawa::PagePolicy", Class.new(ApplicationPolicy))
       Wibawa.config.authorization = :pundit
@@ -151,6 +153,7 @@ RSpec.describe "Wibawa and related records, with real policies", type: :request 
       stub_const("OrderPolicy", Class.new(ApplicationPolicy) { scope_for(:active_record_relation) { |relation| relation.where.not(Order.arel_table[:number].matches("X-%")) } })
       stub_const("LineItemPolicy", Class.new(ApplicationPolicy) { scope_for(:active_record_relation) { |relation| relation.where.not(product: "Secret") } })
       stub_const("ProductPolicy", Class.new(ApplicationPolicy))
+      stub_const("StorePolicy", Class.new(ApplicationPolicy))
       stub_const("Wibawa::ReportPolicy", Class.new(ApplicationPolicy))
       stub_const("Wibawa::PagePolicy", Class.new(ApplicationPolicy))
       Wibawa.config.authorization = :action_policy

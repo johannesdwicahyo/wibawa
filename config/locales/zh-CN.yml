@@ -77,6 +77,7 @@ zh-CN:
       kanban: "看板"
       calendar: "日历"
       gallery: "图库"
+      map: "地图"
     calendar:
       months: "月份"
       previous: "上个月"
@@ -84,6 +85,9 @@ zh-CN:
       today: "今天"
       more: "另有 %{count} 项"
       empty: "本月没有内容。"
+    map:
+      places: "地点（%{count}）"
+      none: "没有任何一项有位置。"
     kanban:
       move: "移动到"
       move_record: "将 %{name} 移动到"
