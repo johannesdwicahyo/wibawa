@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-12)
 
 - `map latitude:, longitude:`: the list as points on a map, with Leaflet 1.9.4 shipped in the gem and tiles only from `config.map_tiles`
 - `gallery :photo`: the list as picture cards, from an attachment or an image URL column
