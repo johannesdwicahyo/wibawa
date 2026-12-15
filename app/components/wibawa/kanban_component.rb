@@ -33,16 +33,31 @@ module Wibawa
       end
     end
 
-    def label(column) = column.options[:label] || model.human_attribute_name(column.name)
+    # What is the same on every card is worked out once per page.
+    def label(column) = (@labels ||= {}.compare_by_identity)[column] ||= column.options[:label] || model.human_attribute_name(column.name)
     def card_value(record, column) = presenter.cell(record, column)
 
-    def movable?(record)
-      resource.action?(:update) && resource.permitted_attributes.map(&:to_s).include?(board.field.to_s) &&
-        wibawa_authorized?(:update, record)
+    def movable?(record) = move_allowed? && wibawa_authorized?(:update, record)
+
+    def move_allowed?
+      return @move_allowed if defined?(@move_allowed)
+
+      @move_allowed = resource.action?(:update) && resource.permitted_attributes.map(&:to_s).include?(board.field.to_s)
     end
 
-    def move_url(record) = helpers.move_resource_path(resource: resource.key, id: record)
-    def card_url(record) = resource.action?(:show) ? resource_path(resource: resource.key, id: record) : nil
+    def move_url(record) = presenter.record_path(resource, record, :move)
+    def card_url(record) = resource.action?(:show) ? presenter.record_path(resource, record) : nil
+    def move_label = @move_label ||= t("wibawa.kanban.move")
+    def move_options(value) = (@move_options ||= {})[value] ||= options_for_select(values.map { |v| [ Wibawa::Util.humanize(v), v ] }, value)
+
+    # Every card's move form carries the same token: written once, not generated per card.
+    def token_field
+      @token_field ||= if helpers.protect_against_forgery?
+        tag.input(type: "hidden", name: "authenticity_token", value: helpers.form_authenticity_token, autocomplete: "off")
+      else
+        ""
+      end
+    end
 
     # The table, narrowed to one column, when the board shows only the first `limit` cards.
     def more_url(value)

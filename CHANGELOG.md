@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The index table draws in about half the time, with about half the objects: row links, cell classes and row action labels are worked out once per page, not once per row (`docs/benchmark.md`)
+- The kanban board draws in about half the time: its move forms share one token and the card labels and menus are built once per page. A card's move menu no longer repeats `id="value"` on every card
 
 ## 0.4.0 (2026-12-12)
 
