@@ -35,7 +35,9 @@ bundle install
 bundle exec rake demo        # then open http://localhost:3000/admin
 ```
 
-The data lives in `demo/tmp` (SQLite) and is seeded on first run; `bundle exec rake demo:reset` starts over. The demo runs in development with no sign-in, so do not put it on a public server. Its resource files in [`demo/wibawa/`](demo/wibawa) are a working example of everything below: scopes, filters, nested forms, batch and member actions, CSV import, reports, a custom page, saved views, the audit log and the MCP server (token `demo-token`).
+The data lives in `demo/tmp` (SQLite) and is seeded on first run; `bundle exec rake demo:reset` starts over. The demo runs in development with no sign-in. Its resource files in [`demo/wibawa/`](demo/wibawa) are a working example of everything below: scopes, filters, nested forms, batch and member actions, CSV import, reports, a custom page, saved views, the audit log, the MCP server (token `demo-token`, read-only), the board and calendar on orders, the gallery on products, and a stock-movements table paged by id.
+
+The public demo is the same app built by the [`Dockerfile`](Dockerfile), with `WIBAWA_DEMO_HOSTED=1`. It runs in production on PostgreSQL. It has no sign-in on purpose (`authenticate_with :none`), and the shop's data is seeded again on the first request after each hour, so whatever a visitor changes lasts an hour at most. Its stock-movements table has a million rows, to show keyset paging and PostgreSQL's estimated count. The map on customers appears only when `MAP_TILES_URL` names a tile service.
 
 ## Install
 

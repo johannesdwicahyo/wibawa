@@ -7,3 +7,4 @@ Gemfile.lock
 .playwright-mcp/
 spec/dummy/tmp/
 demo/tmp/
+!/demo/Gemfile.lock
