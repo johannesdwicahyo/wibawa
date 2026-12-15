@@ -19,6 +19,7 @@ require "action_view/railtie"
 require "propshaft"
 require "mcp"
 require "wibawa"
+require_relative "docs"
 
 FileUtils.mkdir_p(File.expand_path("tmp", __dir__))
 
@@ -240,7 +241,9 @@ end
 
 Demo::Application.routes.draw do
   mount Wibawa::Engine, at: "/admin"
-  root to: redirect("/admin")
+  root to: redirect("/docs")
+  get "/docs/files/*path", to: Docs::Controller.action(:file), format: false
+  get "/docs(/:page)", to: Docs::Controller.action(:show)
   get "/up", to: ->(_env) { [ 200, { "content-type" => "text/plain" }, [ "ok" ] ] }
   get "/favicon.ico", to: ->(_env) { [ 204, {}, [] ] }
 end

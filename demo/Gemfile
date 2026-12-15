@@ -14,3 +14,7 @@ gem "mcp"
 gem "pg"
 gem "propshaft"
 gem "puma"
+
+gem "kramdown"
+gem "kramdown-parser-gfm"
+gem "rouge"

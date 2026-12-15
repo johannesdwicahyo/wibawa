@@ -81,7 +81,7 @@ Let people change Wibawa without forking it.
 - [x] Component override guide with a worked example per component
 - [x] A translation completeness check in CI
 - [x] More locales: the ten that ActiveAdmin, Avo, Administrate and Madmin most often ship, beyond `en` and `id`: `fr`, `ja`, `pt-BR` (in all four), then `de`, `es`, `zh-CN`, `ko`, `ru`, `it`, `ar` (in three). `ar` needs right-to-left layout
-- [ ] Docs site, served by the hosted demo app (one Wokku app for both)
+- [x] Docs site, served by the hosted demo app (one Wokku app for both)
 
 **Exit:** two third-party extensions exist that needed no monkey patches.
 
@@ -95,7 +95,7 @@ Other ways to look at a resource, and lists that stay fast at millions of rows.
 - [x] Map view for records with coordinates
 - [x] Large tables: skip the total count (`countless`), next/previous paging only
 - [x] Large tables: keyset pagination on the primary key instead of OFFSET, and an estimated count on PostgreSQL
-- [ ] Hosted demo on Wokku: the seeded demo app, reset daily, with the docs site beside it
+- [x] Hosted demo on Wokku: the seeded demo app, reset hourly, with the docs site beside it
 
 **Exit:** the hosted demo shows every view on a table of a million rows, and its index pages answer in under 200 ms.
 
