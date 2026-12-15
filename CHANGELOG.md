@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 (2026-12-16)
 
 - `actions ..., except: [:export]` turns off a resource's CSV download (the button and the `.csv` URL); export still comes with `:index` by default
 - A `.csv` (or other non-HTML) request for a missing page answers 404 instead of failing on a missing template

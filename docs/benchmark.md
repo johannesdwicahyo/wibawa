@@ -10,10 +10,10 @@ One table of 1,000 orders, an index page of 50 and of 500 rows. Measured on 15 D
 
 | Rows | Admin | Median | 95th percentile | Objects allocated | SQL queries | HTML | HTML, gzipped |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 50 | Wibawa 0.4.0+ | 7.0 ms | 10.3 ms | 31,852 | 3 | 145 KB | 9 KB |
+| 50 | Wibawa 0.4.1 | 7.0 ms | 10.3 ms | 31,852 | 3 | 145 KB | 9 KB |
 | 50 | ActiveAdmin 3.5.2 | 15.2 ms | 23.2 ms | 88,729 | 3 | 80 KB | 4 KB |
 | 50 | Administrate 1.0.0 | 15.0 ms | 21.8 ms | 67,442 | 3 | 114 KB | 9 KB |
-| 500 | Wibawa 0.4.0+ | 42.5 ms | 46.4 ms | 237,889 | 3 | 1,225 KB | 35 KB |
+| 500 | Wibawa 0.4.1 | 42.5 ms | 46.4 ms | 237,889 | 3 | 1,225 KB | 35 KB |
 | 500 | ActiveAdmin 3.5.2 | 137.1 ms | 154.1 ms | 793,226 | 3 | 745 KB | 24 KB |
 | 500 | Administrate 1.0.0 | 116.0 ms | 135.4 ms | 598,711 | 3 | 1,091 KB | 67 KB |
 
