@@ -14,14 +14,18 @@ Wibawa.report :revenue_by_month do
   description "Paid and shipped revenue against revenue still waiting for payment, for the last twelve months."
   menu icon: "chart"
 
-  sql <<~SQL
-    SELECT strftime('%Y-%m', created_at) AS month,
-           SUM(CASE WHEN status IN (1, 2) THEN total ELSE 0 END) AS collected,
-           SUM(CASE WHEN status = 0 THEN total ELSE 0 END) AS awaiting_payment
-    FROM orders
-    WHERE created_at >= date('now', 'start of month', '-11 months')
-    GROUP BY month ORDER BY month
-  SQL
+  # In Ruby rather than SQL, so the same report runs on SQLite here and PostgreSQL in the hosted demo.
+  query do |_params|
+    since = 11.months.ago.beginning_of_month
+    orders = Order.where(created_at: since..).pluck(:created_at, :status, :total).group_by { |placed, *| placed.strftime("%Y-%m") }
+    (0..11).map do |n|
+      month = (since + n.months).strftime("%Y-%m")
+      rows = orders.fetch(month, [])
+      { "month" => month,
+        "collected" => rows.sum { |_, status, total| %w[paid shipped].include?(status) ? total : 0 },
+        "awaiting_payment" => rows.sum { |_, status, total| status == "pending" ? total : 0 } }
+    end
+  end
 
   column :month
   column :collected, as: :money

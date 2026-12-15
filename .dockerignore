@@ -1,0 +1,10 @@
+.git
+node_modules
+pkg
+tmp
+demo/tmp
+spec
+benchmark
+design
+docs
+*.gem

@@ -15,6 +15,9 @@ Wibawa.resource Order do
   filter "line_items.product", label: "Contains product"
   filter "customer.city", label: "City"
 
+  kanban :status, card: %i[customer total]
+  calendar :created_at
+
   index sort: { created_at: :desc } do
     column :number
     column :customer, sortable: "customers.name"

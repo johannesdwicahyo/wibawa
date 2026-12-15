@@ -1,0 +1,16 @@
+# The hosted demo's own bundle: the Dockerfile at the repository root builds
+# the demo with it. Locally, `bundle exec rake demo` uses the repository's
+# Gemfile instead.
+source "https://rubygems.org"
+
+gem "wibawa", path: ".."
+
+gem "actionpack", "~> 8.1"
+gem "actionview", "~> 8.1"
+gem "activerecord", "~> 8.1"
+gem "railties", "~> 8.1"
+
+gem "mcp"
+gem "pg"
+gem "propshaft"
+gem "puma"

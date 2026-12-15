@@ -2,14 +2,18 @@
 # dates counted back from today so the charts always have a recent year.
 random = Random.new(42)
 
-cities = %w[Yogyakarta Surakarta Pekalongan Cirebon Semarang Jakarta Bandung Surabaya]
+cities = { "Yogyakarta" => [ -7.797, 110.370 ], "Surakarta" => [ -7.575, 110.824 ], "Pekalongan" => [ -6.889, 109.675 ],
+           "Cirebon" => [ -6.732, 108.552 ], "Semarang" => [ -6.966, 110.416 ], "Jakarta" => [ -6.208, 106.846 ],
+           "Bandung" => [ -6.917, 107.619 ], "Surabaya" => [ -7.257, 112.752 ] }
 names = [ "Sari Wulandari", "Budi Santoso", "Dewi Lestari", "Agus Prasetyo", "Rina Kartika", "Joko Susilo",
          "Maya Anggraini", "Hendra Wijaya", "Putri Rahayu", "Bayu Nugroho", "Indah Permata", "Rudi Hartono",
          "Fitri Handayani", "Eko Saputra", "Wulan Sari", "Dimas Pratama", "Ayu Puspita", "Yoga Kurniawan",
          "Nia Ramadhani", "Arif Setiawan", "Lina Marlina", "Fajar Hidayat", "Citra Kirana", "Galih Permana" ]
 
 customers = names.map do |name|
-  Customer.create!(name: name, email: "#{name.downcase.tr(' ', '.')}@example.com", city: cities.sample(random: random),
+  city, (lat, lng) = cities.to_a.sample(random: random)
+  Customer.create!(name: name, email: "#{name.downcase.tr(' ', '.')}@example.com", city: city,
+                   latitude: lat + random.rand(-0.05..0.05), longitude: lng + random.rand(-0.05..0.05),
                    created_at: random.rand(200..400).days.ago)
 end
 
@@ -20,8 +24,19 @@ batik = [
   [ "Selendang Sutra", 175_000 ], [ "Sarung Batik Cap", 145_000 ], [ "Taplak Meja Batik", 120_000 ],
   [ "Tas Batik Kanvas", 95_000 ], [ "Syal Batik", 85_000 ], [ "Dompet Batik", 65_000 ], [ "Masker Batik", 25_000 ]
 ]
+# A swatch per product, drawn rather than photographed: four kawung ovals around a dot, in batik colours.
+colours = %w[#6b3e1f #1f3a5f #8a2d2d #3d5a3a #7a5c1e #4a2f5e #2d5a5a #5e3a2a]
+swatch = lambda do |index|
+  ground, ink = colours[index % colours.size], colours[(index + 3) % colours.size]
+  oval = ->(rotation) { %(<ellipse cx="50" cy="26" rx="13" ry="22" fill="#{ink}" transform="rotate(#{rotation} 50 50)"/>) }
+  svg = %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#{ground}"/>) +
+        [ 0, 90, 180, 270 ].map(&oval).join + %(<circle cx="50" cy="50" r="5" fill="#f4e9d8"/></svg>)
+  "data:image/svg+xml;utf8,#{ERB::Util.url_encode(svg)}"
+end
+
 products = batik.each_with_index.map do |(name, price), index|
-  Product.create!(name: name, sku: format("BTK-%03d", index + 1), price: price, stock: random.rand(0..60), active: index != 11)
+  Product.create!(name: name, sku: format("BTK-%03d", index + 1), price: price, stock: random.rand(0..60), active: index != 11,
+                  swatch: swatch.(index))
 end
 
 statuses = %i[paid paid paid shipped shipped pending pending cancelled]

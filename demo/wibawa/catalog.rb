@@ -21,6 +21,7 @@ Wibawa.resource Customer do
   end
 
   import key: :email
+  map latitude: :latitude, longitude: :longitude # shown when MAP_TILES_URL names a tile service
 end
 
 Wibawa.resource Product do
@@ -44,6 +45,15 @@ Wibawa.resource Product do
     actions
   end
 
+  gallery :swatch, card: %i[price stock]
+
+  show do
+    attributes :sku, :name, :active
+    row :price, as: :money
+    row :stock
+    row :swatch, label: "Swatch", as: :image
+  end
+
   form do
     field :name
     field :sku
@@ -53,4 +63,22 @@ Wibawa.resource Product do
   end
 
   import key: :sku
+end
+
+# A year of warehouse movements: a million rows in the hosted demo, to show
+# paging by id (no OFFSET) and PostgreSQL's estimated count.
+Wibawa.resource StockMovement do
+  menu group: "Catalog", icon: "box", label: "Stock movements"
+  actions :index, :show
+
+  filter :kind
+  filter :product
+
+  index paging: :keyset, count: :estimate do
+    column :id
+    column :product
+    column :kind
+    column :quantity
+    column :created_at, label: "When"
+  end
 end
