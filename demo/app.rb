@@ -27,7 +27,9 @@ module Demo
   class Application < Rails::Application
     config.root = __dir__
     config.load_defaults Rails::VERSION::STRING.to_f
-    config.eager_load = false
+    # Production settings by hand, since a one-file app has no config/environments/production.rb.
+    config.enable_reloading = !HOSTED
+    config.eager_load = HOSTED
     config.secret_key_base = ENV.fetch("SECRET_KEY_BASE") { HOSTED ? raise("SECRET_KEY_BASE is not set") : "demo-only-not-a-secret" }
     config.hosts.clear
     config.consider_all_requests_local = !HOSTED
