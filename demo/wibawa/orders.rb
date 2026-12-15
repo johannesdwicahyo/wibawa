@@ -18,6 +18,8 @@ Wibawa.resource Order do
   kanban :status, card: %i[customer total]
   calendar :created_at
 
+  includes :line_items # the Items column counts them: one query, not one per row
+
   index sort: { created_at: :desc } do
     column :number
     column :customer, sortable: "customers.name"
