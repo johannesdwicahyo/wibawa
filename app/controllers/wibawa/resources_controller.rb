@@ -13,6 +13,7 @@ module Wibawa
     def index
       ensure_action!(:index)
       if request.format.csv?
+        ensure_action!(:export)
         wibawa_authorize!(:export, model)
         @query = Wibawa::Query.new(resource, authorized_collection, params, related: wibawa_related)
         stream_csv(@query.relation)

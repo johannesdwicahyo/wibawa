@@ -69,7 +69,7 @@ end
 # paging by id (no OFFSET) and PostgreSQL's estimated count.
 Wibawa.resource StockMovement do
   menu group: "Catalog", icon: "box", label: "Stock movements"
-  actions :index, :show
+  actions :index, :show, except: [ :export ] # a million rows: no CSV download on the public demo
 
   filter :kind
   filter :product

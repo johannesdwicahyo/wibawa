@@ -1,7 +1,7 @@
 module Wibawa
   # One admin resource, built from the DSL in app/wibawa/*.rb.
   class Resource
-    CRUD_ACTIONS = %i[index show new create edit update destroy].freeze
+    CRUD_ACTIONS = %i[index show new create edit update destroy export].freeze
     # Columns that hold a secret, whole name or last word: `digest`, `password_digest`,
     # `api_key`, `pin_hash`, `otp_secret`. Never offered by default; the audit log masks them.
     # So is anything the model declares with `encrypts` (see .secret?).
@@ -82,9 +82,11 @@ module Wibawa
 
     #   actions :all, except: [:destroy]
     #   actions :index, :show
+    #   actions :index, :show, except: [:export]   # no CSV download
     def actions(*list, except: [])
       list = CRUD_ACTIONS if list.empty? || list == [ :all ]
       list = list.map(&:to_sym)
+      list |= [ :export ] if list.include?(:index) # export comes with the list, unless excepted
       list |= [ :create ] if list.include?(:new)
       list |= [ :update ] if list.include?(:edit)
       excluded = Array(except).map(&:to_sym)

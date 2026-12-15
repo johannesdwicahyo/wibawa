@@ -185,7 +185,7 @@ A filter on an associated column never duplicates rows: an order with three matc
 | `permit_params *attrs` | Explicit strong params, if you don't want them inferred. |
 | `batch_action name, label:, confirm:, &block` | Block gets the selected relation. `batch_action :destroy, false` turns off batch delete. `refuse!` and `fields:` work here too; the fields are asked once for the whole selection. |
 | `member_action name, method:, confirm:, destructive:, &block` | Button on the show page. Block gets the record; return a String to flash it. Call `refuse!("why")` when the action cannot go ahead: the reason is shown as an error (to an MCP agent too) and nothing goes in the audit log. Call it before changing anything. With `fields: { notes: :text }` the button opens a page that asks for them first, and the block gets them as a second argument: see [Actions that ask for input](#actions-that-ask-for-input). |
-| `actions :all, except: [...]` | Turn off CRUD actions for this resource. |
+| `actions :all, except: [...]` | Turn off CRUD actions for this resource. `:export` (the CSV download) comes with `:index` unless excepted. |
 | `includes *associations` | Extra eager loading (column associations are included automatically). |
 | `controller { def ... }` | Override `scoped_collection`, `find_record`, `build_record`, `record_params`, `after_save_path`, `after_destroy_path`. |
 
