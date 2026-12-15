@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The index table draws in about half the time, with about half the objects: row links, cell classes and row action labels are worked out once per page, not once per row (`docs/benchmark.md`)
+
 ## 0.4.0 (2026-12-12)
 
 - `map latitude:, longitude:`: the list as points on a map, with Leaflet 1.9.4 shipped in the gem and tiles only from `config.map_tiles`

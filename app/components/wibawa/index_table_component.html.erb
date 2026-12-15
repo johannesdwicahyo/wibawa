@@ -63,30 +63,31 @@
         </thead>
         <tbody class="divide-y divide-line">
           <% records.each do |record| %>
+            <% name = presenter.display_name(record) if selectable? || row_delete? %>
             <tr class="group/row wb-row">
               <% if selectable? %>
                 <td class="w-10 <%= row_pad %> ps-4 pe-1">
                   <input type="checkbox" name="ids[]" value="<%= record.id %>" form="<%= batch_form_id %>" data-wb-select
-                         aria-label="<%= t('wibawa.select_record', name: presenter.display_name(record)) %>"
+                         aria-label="<%= t('wibawa.select_record', name: name) %>"
                          class="wb-check">
                 </td>
               <% end %>
               <% columns.each do |column| %>
-                <td class="<%= class_names('px-4 align-middle text-ink', row_pad, pinned(column, :cell), 'text-end' => numeric?(column), 'max-w-xs' => !numeric?(column)) %>"><%= cell(record, column) %></td>
+                <td class="<%= cell_class(column) %>"><%= cell(record, column) %></td>
               <% end %>
               <% if row_actions? %>
                 <td class="whitespace-nowrap px-3 py-0 text-end">
                   <div class="wb-row-actions">
                     <%= custom_row_actions(record) %>
                     <% if show_row_action?(:show) && wibawa_authorized?(:show, record) %>
-                      <a class="wb-row-action" title="<%= t("wibawa.view") %>" href="<%= resource_path(resource: resource.key, id: record) %>"><%= helpers.wibawa_icon_use("eye") %><span class="sr-only"><%= t("wibawa.view") %></span></a>
+                      <a class="wb-row-action" title="<%= label(:view) %>" href="<%= presenter.record_path(resource, record) %>"><%= helpers.wibawa_icon_use("eye") %><span class="sr-only"><%= label(:view) %></span></a>
                     <% end %>
                     <% if show_row_action?(:edit) && wibawa_authorized?(:edit, record) %>
-                      <a class="wb-row-action" title="<%= t("wibawa.edit") %>" href="<%= edit_resource_path(resource: resource.key, id: record) %>"><%= helpers.wibawa_icon_use("pencil") %><span class="sr-only"><%= t("wibawa.edit") %></span></a>
+                      <a class="wb-row-action" title="<%= label(:edit) %>" href="<%= presenter.record_path(resource, record, :edit) %>"><%= helpers.wibawa_icon_use("pencil") %><span class="sr-only"><%= label(:edit) %></span></a>
                     <% end %>
                     <% if row_delete? && wibawa_authorized?(:destroy, record) %>
-                      <button type="submit" form="<%= row_form_id %>" formaction="<%= resource_path(resource: resource.key, id: record) %>" name="_method" value="delete"
-                              class="wb-row-action wb-row-action-danger" title="<%= t("wibawa.delete") %>" data-turbo-confirm="<%= t("wibawa.confirm_delete", name: presenter.display_name(record)) %>"><%= helpers.wibawa_icon_use("trash") %><span class="sr-only"><%= t("wibawa.delete") %></span></button>
+                      <button type="submit" form="<%= row_form_id %>" formaction="<%= presenter.record_path(resource, record) %>" name="_method" value="delete"
+                              class="wb-row-action wb-row-action-danger" title="<%= label(:delete) %>" data-turbo-confirm="<%= t("wibawa.confirm_delete", name: name) %>"><%= helpers.wibawa_icon_use("trash") %><span class="sr-only"><%= label(:delete) %></span></button>
                     <% end %>
                   </div>
                 </td>

@@ -224,7 +224,7 @@ module Wibawa
     end
 
     def key
-      (@options[:as] || Util.route_key(@model_name)).to_s
+      @key ||= (@options[:as] || Util.route_key(@model_name)).to_s
     end
 
     def menu?

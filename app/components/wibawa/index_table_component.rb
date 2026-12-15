@@ -45,6 +45,11 @@ module Wibawa
       action.confirm == true ? t("wibawa.confirm_batch", action: Util.lowercase(action.label)) : action.confirm
     end
 
+    # The same on every row, so worked out once per column.
+    def cell_class(column)
+      (@cell_class ||= {}.compare_by_identity)[column] ||= class_names("px-4 align-middle text-ink", row_pad, pinned(column, :cell), "text-end" => numeric?(column), "max-w-xs" => !numeric?(column))
+    end
+
     def numeric?(column)
       return NUMERIC_AS.include?(column.as.to_sym) if column.as
       return false if column.name == :id || column.block || model.defined_enums.key?(column.name.to_s) # enums are integers in the DB, words on screen
@@ -102,6 +107,9 @@ module Wibawa
     def row_actions?
       %i[show edit destroy].any? { |a| show_row_action?(a) } || row_actions_config[:block]
     end
+
+    # A row action's name: the same on every row, so translated once.
+    def label(key) = (@labels ||= {})[key] ||= t("wibawa.#{key}")
 
     def custom_row_actions(record)
       block = row_actions_config[:block]
