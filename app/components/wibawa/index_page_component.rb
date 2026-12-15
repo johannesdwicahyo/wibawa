@@ -21,7 +21,7 @@ module Wibawa
 
     def header_actions
       list = []
-      if resource.action?(:index) && wibawa_authorized?(:export, resource.model)
+      if resource.action?(:export) && wibawa_authorized?(:export, resource.model)
         list << { label: t("wibawa.export_csv"), icon: "download", style: :secondary,
                   url: resources_path(resource: resource.key, format: :csv, **preserved_params("page", "per_page").symbolize_keys),
                   data: { turbo: false } }

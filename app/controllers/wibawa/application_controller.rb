@@ -13,7 +13,7 @@ module Wibawa
     helper_method :wibawa_current_user, :wibawa_authorized?, :wibawa_presenter
 
     rescue_from Wibawa::ResourceNotFound, ActiveRecord::RecordNotFound do
-      render "wibawa/errors/not_found", status: :not_found
+      request.format.html? ? render("wibawa/errors/not_found", status: :not_found) : head(:not_found) # a .csv has no page to show
     end
 
     rescue_from Wibawa::NotAuthorized do
