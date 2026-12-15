@@ -20,6 +20,7 @@ module Wibawa
     DOT_CLASSES = { success: "bg-success/100", warning: "bg-warning/100", danger: "bg-danger/100", info: "bg-info/100", neutral: "bg-ink-3" }.freeze
     BADGE_BASE = "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap".freeze
     STATUS_NAMES = %w[status state stage].freeze
+    ID_SLOT = "wibawa-record-id".freeze
 
     attr_reader :view
 
@@ -144,7 +145,16 @@ module Wibawa
       resource = resource_for(record)
       return label unless resource&.action?(:show) && view.wibawa_authorized?(:show, record)
 
-      view.link_to(label, view.resource_path(resource: resource.key, id: record), class: link_class)
+      view.link_to(label, record_path(resource, record), class: link_class)
+    end
+
+    # A record's page, or its edit page. Rails generates the path once per
+    # resource and page, and each record's id is put into it: generating a
+    # route for every link of every row was the table's biggest single cost.
+    def record_path(resource, record, page = :show)
+      path = (@record_paths ||= {})[[ resource.key, page ]] ||=
+        view.public_send(page == :edit ? :edit_resource_path : :resource_path, resource: resource.key, id: ID_SLOT)
+      path.sub(ID_SLOT, ActionDispatch::Journey::Router::Utils.escape_segment(record.to_param.to_s))
     end
 
     def resource_for(record)
@@ -155,7 +165,7 @@ module Wibawa
     def badge(value, color: nil)
       color ||= Wibawa.config.badge_color_for(value)
       label = value.is_a?(Symbol) || value.is_a?(String) ? Util.humanize(value) : value.to_s
-      view.tag.span(label, class: "#{BADGE_BASE} #{BADGE_CLASSES.fetch(color, BADGE_CLASSES[:neutral])}")
+      span(label, "#{BADGE_BASE} #{BADGE_CLASSES.fetch(color, BADGE_CLASSES[:neutral])}")
     end
 
     # A status in a table: colored dot plus the word in ink. Quieter than a
@@ -166,15 +176,18 @@ module Wibawa
     end
 
     def dot(label, color)
-      mark = view.tag.span("", class: "size-1.5 shrink-0 rounded-full #{DOT_CLASSES.fetch(color, DOT_CLASSES[:neutral])}", "aria-hidden": "true")
-      view.tag.span(view.safe_join([ mark, label ]), class: "flex items-center gap-2 whitespace-nowrap")
+      %(<span class="flex items-center gap-2 whitespace-nowrap"><span class="size-1.5 shrink-0 rounded-full #{DOT_CLASSES.fetch(color, DOT_CLASSES[:neutral])}" aria-hidden="true"></span>#{ERB::Util.html_escape(label)}</span>).html_safe
     end
 
     def empty
-      view.tag.span("—", class: "text-ink-3")
+      span("—", "text-ink-3")
     end
 
     private
+
+    # A span with fixed classes, built as a string: Rails' tag builder costs
+    # more than the cell it draws, and it runs for most cells of every row.
+    def span(content, css) = %(<span class="#{css}">#{ERB::Util.html_escape(content)}</span>).html_safe
 
     # Ink, not the accent: the accent is kept for the primary action and selection.
     def link_class = "font-medium text-ink underline-offset-4 hover:underline"
@@ -188,7 +201,7 @@ module Wibawa
       when Array then value.first.is_a?(ActiveRecord::Base) ? collection(value.first(4), more: value.size > 3) : value.join(", ")
       when Time then datetime(value)
       when Date then view.l(value)
-      when Integer then name == :id ? view.tag.span(value, class: "tabular-nums") : number(value)
+      when Integer then name == :id ? span(value, "tabular-nums") : number(value)
       when Numeric then number(value)
       when Hash then json(value)
       else
@@ -208,7 +221,7 @@ module Wibawa
 
     def collection(records, more:)
       links = records.first(3).map { |r| related(r) }
-      links << view.tag.span("…", class: "text-ink-3") if more
+      links << span("…", "text-ink-3") if more
       view.safe_join(links, ", ")
     end
 
@@ -219,11 +232,11 @@ module Wibawa
       else
                view.number_to_currency(value, **CURRENCIES.fetch(currency) { { unit: "#{currency} " } })
       end
-      view.tag.span(text, class: "tabular-nums whitespace-nowrap")
+      span(text, "tabular-nums whitespace-nowrap")
     end
 
     def number(value)
-      view.tag.span(view.number_with_delimiter(value), class: "tabular-nums")
+      span(view.number_with_delimiter(value), "tabular-nums")
     end
 
     def boolean(value)
@@ -233,9 +246,8 @@ module Wibawa
     def datetime(value, format = nil)
       return view.l(value.to_date) unless value.respond_to?(:hour)
 
-      view.tag.time(view.l(value, format: format || :short), datetime: value.iso8601,
-                                                             title: view.l(value, format: :long),
-                                                             class: "whitespace-nowrap tabular-nums")
+      %(<time datetime="#{value.iso8601}" title="#{ERB::Util.html_escape(view.l(value, format: :long))}" class="whitespace-nowrap tabular-nums">) \
+        "#{ERB::Util.html_escape(view.l(value, format: format || :short))}</time>".html_safe
     end
 
     def time_ago(value)

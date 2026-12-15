@@ -2,27 +2,38 @@
 
 How long Wibawa, ActiveAdmin and Administrate take to build the same index page, and how much they send.
 
-**In short:** Wibawa builds the page fastest of the three, by roughly 15 to 25% in undisturbed runs, and allocates the fewest objects. Its HTML is still the largest before compression. After compression it is smaller than Administrate's at 500 rows and larger than ActiveAdmin's at both sizes.
+**In short:** Wibawa builds the page in about half the time of the other two, and allocates about half the objects of the next fewest. Its HTML is still the largest before compression. After compression it is smaller than Administrate's at 500 rows and larger than ActiveAdmin's at both sizes.
 
 ## Results
 
-One table of 1,000 orders, an index page of 50 and of 500 rows. Measured on 26 November 2026 on an Apple M4 Pro, macOS 27.2, Ruby 3.4.3, Rails 8.1.4.1, SQLite in memory; 100 requests per case after 10 to warm up.
+One table of 1,000 orders, an index page of 50 and of 500 rows. Measured on 15 December 2026 on an Apple M4 Pro, macOS 27.2, Ruby 3.4.3, Rails 8.1.4.1, SQLite in memory; 100 requests per case after 10 to warm up.
 
 | Rows | Admin | Median | 95th percentile | Objects allocated | SQL queries | HTML | HTML, gzipped |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 50 | Wibawa 0.1.0 | 12.9 ms | 28.8 ms | 58,213 | 3 | 145 KB | 9 KB |
-| 50 | ActiveAdmin 3.5.2 | 16.3 ms | 23.8 ms | 88,636 | 3 | 80 KB | 4 KB |
-| 50 | Administrate 1.0.0 | 16.3 ms | 21.2 ms | 67,356 | 3 | 114 KB | 9 KB |
-| 500 | Wibawa 0.1.0 | 96.5 ms | 117.0 ms | 505,910 | 3 | 1,227 KB | 35 KB |
-| 500 | ActiveAdmin 3.5.2 | 134.4 ms | 151.2 ms | 793,147 | 3 | 745 KB | 24 KB |
-| 500 | Administrate 1.0.0 | 116.1 ms | 137.7 ms | 598,643 | 3 | 1,091 KB | 67 KB |
+| 50 | Wibawa 0.4.0+ | 7.0 ms | 10.3 ms | 31,852 | 3 | 145 KB | 9 KB |
+| 50 | ActiveAdmin 3.5.2 | 15.2 ms | 23.2 ms | 88,729 | 3 | 80 KB | 4 KB |
+| 50 | Administrate 1.0.0 | 15.0 ms | 21.8 ms | 67,442 | 3 | 114 KB | 9 KB |
+| 500 | Wibawa 0.4.0+ | 42.5 ms | 46.4 ms | 237,889 | 3 | 1,225 KB | 35 KB |
+| 500 | ActiveAdmin 3.5.2 | 137.1 ms | 154.1 ms | 793,226 | 3 | 745 KB | 24 KB |
+| 500 | Administrate 1.0.0 | 116.0 ms | 135.4 ms | 598,711 | 3 | 1,091 KB | 67 KB |
 
 ## Reading them
 
-- **Time.** Of three runs, two were undisturbed and Wibawa's median was the lowest in both: 12 to 13 ms against 15 to 16 ms at 50 rows, and 96 ms against 116 to 138 ms at 500. In the third run something else was using the machine (the other two took twice as long at 50 rows); Wibawa was still first at 50 and level with Administrate at 500. Wibawa's slowest requests at 50 rows (the 95th percentile) remain a little slower than the others'; the cause is not known.
-- **Objects allocated.** Wibawa allocates the fewest: about a seventh fewer than Administrate and a third fewer than ActiveAdmin. This is the claim the README makes for the index table: one component for the whole table, not one per cell.
+- **Time.** Wibawa's median is about half the others' at 50 rows (7 ms against 15 ms) and about a third of them at 500 (43 ms against 116 to 137 ms). Its slowest requests at 50 rows (the 95th percentile) are now quicker than the others' too.
+- **Objects allocated.** Wibawa allocates the fewest: about half as many as Administrate and a third as many as ActiveAdmin at 50 rows, and fewer again at 500. This is the claim the README makes for the index table: one component for the whole table, not one per cell.
 - **SQL.** Three queries each: the rows, the customers they belong to, and the count.
 - **HTML size.** Wibawa's page is the largest as written, about 2.7 KB a row: nearly twice ActiveAdmin's and a quarter more than Administrate's. Compressed, which is how a server sends it, it is the same as Administrate's at 50 rows and about half of it at 500, and about half as much again as ActiveAdmin's at 500. A browser has to parse the uncompressed page either way.
+
+## Before the cells were made cheaper
+
+Measured the same day on the same machine, Wibawa 0.4.0 took 13.2 ms at 50 rows and 93.9 ms at 500, allocating 58,485 and 506,184 objects. Each row did work that is the same on every row, and now does it once per page:
+
+- each row's links (to the record, its edit page, its delete) are generated once per page and the record's id put in, where every link used to go through the router;
+- each cell's classes, and the row actions' labels, are worked out once per column and once per page;
+- the small marks inside cells (a status dot, an amount, a date, an empty dash) are written as escaped strings, not through Rails' general tag builder;
+- the resource's URL key is worked out once, not on every link.
+
+The page's HTML did not change. Time and allocations both roughly halved.
 
 ## Before the rows were slimmed
 
