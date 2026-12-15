@@ -5,6 +5,4 @@ tmp
 demo/tmp
 spec
 benchmark
-design
-docs
 *.gem

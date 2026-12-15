@@ -11,7 +11,7 @@ A modern admin framework for Rails. One small Ruby file per model gives you scop
 - **Turbo**, plus one file of plain JavaScript (under 500 lines). No Stimulus, no jQuery, no build step.
 - **Prebuilt Tailwind CSS** ships inside the gem. No Node, no Sass, no asset config in your app.
 - **No Formtastic, no Ransack.** Filters and sort columns are an allowlist you declare, so nothing else is queryable.
-- Dark mode, mobile layout, English and Indonesian translations.
+- Dark mode, mobile layout, and twelve languages, Arabic laid out right to left.
 
 *Wibawa* (wee-BAH-wah) is Indonesian/Javanese for authority and dignity. The mark is *kawung*, a batik motif once reserved for the Javanese courts, drawn as four table cells. Logo files and usage are in [`design/logo`](design/logo).
 
@@ -27,6 +27,8 @@ A modern admin framework for Rails. One small Ruby file per model gives you scop
 
 ## Try the demo
 
+Open **[wibawa-demo.wokku.app/admin](https://wibawa-demo.wokku.app/admin)**: no sign-in, and its data starts over every hour. These docs are also at [wibawa-demo.wokku.app/docs](https://wibawa-demo.wokku.app/docs).
+
 The screenshots come from the demo in [`demo/`](demo): a small batik shop with seeded customers, products and orders. It is one Rails app in one file and needs nothing but the gems in this repository.
 
 ```sh
@@ -37,7 +39,7 @@ bundle exec rake demo        # then open http://localhost:3000/admin
 
 The data lives in `demo/tmp` (SQLite) and is seeded on first run; `bundle exec rake demo:reset` starts over. The demo runs in development with no sign-in. Its resource files in [`demo/wibawa/`](demo/wibawa) are a working example of everything below: scopes, filters, nested forms, batch and member actions, CSV import, reports, a custom page, saved views, the audit log, the MCP server (token `demo-token`, read-only), the board and calendar on orders, the gallery on products, and a stock-movements table paged by id.
 
-The public demo is the same app built by the [`Dockerfile`](Dockerfile), with `WIBAWA_DEMO_HOSTED=1`. It runs in production on PostgreSQL. It has no sign-in on purpose (`authenticate_with :none`), and the shop's data is seeded again on the first request after each hour, so whatever a visitor changes lasts an hour at most. Its stock-movements table has a million rows, to show keyset paging and PostgreSQL's estimated count. The map on customers appears only when `MAP_TILES_URL` names a tile service.
+The public demo is the same app built by the [`Dockerfile`](Dockerfile), with `WIBAWA_DEMO_HOSTED=1`. It runs in production on PostgreSQL. It has no sign-in on purpose (`authenticate_with :none`), and the shop's data is seeded again on the first request after each hour, so whatever a visitor changes lasts an hour at most. Its stock-movements table has a million rows, to show keyset paging and PostgreSQL's estimated count. The map on customers appears only when `MAP_TILES_URL` names a tile service. The same app serves this README and `docs/` as pages at `/docs` ([`demo/docs.rb`](demo/docs.rb)).
 
 ## Install
 
