@@ -148,12 +148,13 @@ module Wibawa
       view.link_to(label, record_path(resource, record), class: link_class)
     end
 
-    # A record's page, or its edit page. Rails generates the path once per
-    # resource and page, and each record's id is put into it: generating a
-    # route for every link of every row was the table's biggest single cost.
+    # A record's page, or one of its member routes (:edit, :move). Rails
+    # generates the path once per resource and page, and each record's id is
+    # put into it: generating a route for every link of every row was the
+    # table's biggest single cost.
     def record_path(resource, record, page = :show)
       path = (@record_paths ||= {})[[ resource.key, page ]] ||=
-        view.public_send(page == :edit ? :edit_resource_path : :resource_path, resource: resource.key, id: ID_SLOT)
+        view.public_send(page == :show ? :resource_path : :"#{page}_resource_path", resource: resource.key, id: ID_SLOT)
       path.sub(ID_SLOT, ActionDispatch::Journey::Router::Utils.escape_segment(record.to_param.to_s))
     end
 

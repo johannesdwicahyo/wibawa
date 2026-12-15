@@ -8,9 +8,11 @@
       </h2>
       <ol class="flex min-h-16 flex-col gap-2">
         <% records.each do |record| %>
-          <li class="rounded-control bg-surface p-3 text-sm shadow-sm ring-1 ring-line" <%= "draggable=true data-wb-card" if movable?(record) %>>
+          <% name = presenter.display_name(record) %>
+          <% movable = movable?(record) %>
+          <li class="rounded-control bg-surface p-3 text-sm shadow-sm ring-1 ring-line" <%= "draggable=true data-wb-card" if movable %>>
             <% url = card_url(record) %>
-            <p class="font-medium text-ink"><%= url ? link_to(presenter.display_name(record), url, class: "hover:underline underline-offset-4") : presenter.display_name(record) %></p>
+            <p class="font-medium text-ink"><%= url ? link_to(name, url, class: "hover:underline underline-offset-4") : name %></p>
             <% if card_columns.any? %>
               <dl class="mt-2 space-y-1 text-xs text-ink-2">
                 <% card_columns.each do |column| %>
@@ -18,15 +20,14 @@
                 <% end %>
               </dl>
             <% end %>
-            <% if movable?(record) %>
-              <%= form_with url: move_url(record), method: :patch, class: "mt-2" do %>
+            <% if movable %>
+              <form class="mt-2" action="<%= move_url(record) %>" accept-charset="UTF-8" method="post"><input type="hidden" name="_method" value="patch" autocomplete="off"><%= token_field %>
                 <label class="flex items-center gap-2 text-xs text-ink-2">
-                  <span><%= t("wibawa.kanban.move") %></span>
-                  <%= select_tag :value, options_for_select(values.map { |v| [ Wibawa::Util.humanize(v), v ] }, value),
-                        data: { wb_autosubmit: true, wb_move: true }, "aria-label": t("wibawa.kanban.move_record", name: presenter.display_name(record)),
-                        class: "min-w-0 flex-1 rounded-control border-0 bg-transparent py-0.5 ps-1.5 pe-6 text-xs ring-1 ring-inset ring-line focus:ring-2 focus:ring-primary dark:[color-scheme:dark]" %>
+                  <span><%= move_label %></span>
+                  <select name="value" data-wb-autosubmit="true" data-wb-move="true" aria-label="<%= t("wibawa.kanban.move_record", name: name) %>"
+                          class="min-w-0 flex-1 rounded-control border-0 bg-transparent py-0.5 ps-1.5 pe-6 text-xs ring-1 ring-inset ring-line focus:ring-2 focus:ring-primary dark:[color-scheme:dark]"><%= move_options(value) %></select>
                 </label>
-              <% end %>
+              </form>
             <% end %>
           </li>
         <% end %>

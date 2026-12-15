@@ -32,6 +32,20 @@ RSpec.describe "Wibawa kanban", type: :request do
     expect(response.body).to include("<table") # an unknown view is the table
   end
 
+  it "gives every card's move form the page's token, which the move accepts" do
+    ActionController::Base.allow_forgery_protection = true
+    get "/admin/orders?view=kanban"
+    forms = column("pending").scan(%r{<form[^>]*action="/admin/orders/#{first.id}/move".*?</form>}m)
+    expect(forms.size).to eq(1)
+    expect(forms.first).not_to include('id="value"') # one select per card: no repeated id
+    token = forms.first[/name="authenticity_token" value="([^"]+)"/, 1]
+    patch "/admin/orders/#{first.id}/move", params: { value: "paid", authenticity_token: token }
+    expect(response).to have_http_status(:redirect)
+    expect(first.reload).to be_paid
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
   it "moves a card with an update of that one field, logged, and back to the board" do
     Wibawa.config.audit_log = true
     patch "/admin/orders/#{first.id}/move", params: { value: "paid" }, headers: { "Referer" => "http://www.example.com/admin/orders?view=kanban" }
