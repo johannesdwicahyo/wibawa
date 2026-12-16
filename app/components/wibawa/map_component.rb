@@ -21,8 +21,8 @@ module Wibawa
       @records ||= query.relation.where.not(latitude => nil).where.not(longitude => nil).limit(MAX).to_a
     end
 
-    def name(record) = presenter.display_name(record)
-    def record_url(record) = resource.action?(:show) ? resource_path(resource: resource.key, id: record) : nil
+    def name(record) = (@names ||= {}.compare_by_identity)[record] ||= presenter.display_name(record) # the points and the list both show it
+    def record_url(record) = show? ? (@urls ||= {}.compare_by_identity)[record] ||= presenter.record_path(resource, record) : nil
 
     # [[lat, lng, name, url], ...] for the script.
     def points
@@ -33,5 +33,9 @@ module Wibawa
       { wb_map: true, wb_map_points: points.to_json, wb_map_tiles: tiles[:url], wb_map_attribution: tiles[:attribution].to_s,
         wb_map_max_zoom: tiles[:max_zoom] || 19, wb_map_script: helpers.asset_path("wibawa/leaflet.js") }
     end
+
+    private
+
+    def show? = defined?(@show) ? @show : (@show = resource.action?(:show))
   end
 end

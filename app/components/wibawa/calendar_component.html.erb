@@ -21,6 +21,8 @@
           <% records_on(day).each do |record| %>
             <li><% url = record_url(record) %><%= url ? link_to(name(record), url, class: "text-ink hover:underline underline-offset-4") : name(record) %></li>
           <% end %>
+          <% hidden = count_on(day) - records_on(day).size %>
+          <% if hidden.positive? %><li class="text-xs text-ink-2"><%= t("wibawa.calendar.more", count: hidden) %></li><% end %>
         </ul>
       </li>
     <% end %>
@@ -48,8 +50,8 @@
                     <% url = record_url(record) %><%= url ? link_to(name(record), url, class: "hover:underline underline-offset-4") : name(record) %>
                   </li>
                 <% end %>
-                <% if records.size > PER_DAY %>
-                  <li class="px-1.5 text-xs text-ink-2"><%= t("wibawa.calendar.more", count: records.size - PER_DAY) %></li>
+                <% if (count = count_on(day)) > PER_DAY %>
+                  <li class="px-1.5 text-xs text-ink-2"><%= t("wibawa.calendar.more", count: count - PER_DAY) %></li>
                 <% end %>
               </ul>
             </td>

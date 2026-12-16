@@ -38,4 +38,16 @@ RSpec.describe "Wibawa calendar", type: :request do
     expect(response.body).to include("December 2026")
     expect(cell("2026-12-08")).to include("+2 more")
   end
+
+  it "shows a busy month as each day's first few and its true count" do
+    stub_const("Wibawa::CalendarComponent::MAX", 4)
+    5.times { |n| Order.create!(number: "E-#{n}", customer: customer, created_at: Time.zone.local(2026, 12, 2, 9, n)) }
+    2.times { |n| Order.create!(number: "F-#{n}", customer: customer, created_at: Time.zone.local(2026, 12, 20, 9, n)) }
+
+    get "/admin/orders?view=calendar"
+    expect(cell("2026-12-02")).to include("E-0", "E-2", "+2 more")
+    expect(cell("2026-12-02")).not_to include("E-3")
+    expect(cell("2026-12-20")).to include("F-0", "F-1") # past the first MAX of the month, still shown
+    expect(cell("2026-12-20")).not_to include("more")
+  end
 end

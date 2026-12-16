@@ -9,7 +9,7 @@
     <% else %>
       <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <% records.each do |record| %>
-          <li><% url = record_url(record) %><%= url ? link_to(name(record), url, class: "text-ink hover:underline underline-offset-4") : name(record) %></li>
+          <li><% url = record_url(record) %><%= url ? %(<a class="text-ink hover:underline underline-offset-4" href="#{h(url)}">#{h(name(record))}</a>).html_safe : name(record) %></li>
         <% end %>
       </ul>
     <% end %>

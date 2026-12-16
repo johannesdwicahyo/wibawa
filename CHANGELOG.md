@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The calendar stays right on a busy table: a month with more than 1,000 records shows each day's first three and its true "+N more" count, instead of only the month's first 1,000. The calendar and the map draw their links from the cached path template and work out each name once: a 1,000-point map draws in about a quarter of the time
+- The hosted demo shows every view (table, board, calendar, gallery and, once a tile service is set, map) on its million stock movements
+
 ## 0.4.1 (2026-12-16)
 
 - `actions ..., except: [:export]` turns off a resource's CSV download (the button and the `.csv` URL); export still comes with `:index` by default
