@@ -28,21 +28,16 @@ module Wibawa
       @by_day ||= begin
         rows = within(days.first, days.last).limit(MAX + 1).to_a
         if rows.size > MAX
-          @busy = true
-          days.to_h { |day| [ day, within(day, day).limit(PER_DAY).to_a ] }
-        else
-          rows.group_by { |record| record.public_send(field).to_date }
+          @counts = days.zip(day_counts).to_h
+          rows = first_of_each_day
         end
+        rows.group_by { |record| record.public_send(field).to_date }
       end
     end
 
     def records_on(day) = by_day.fetch(day, [])
+    def count_on(day) = by_day && @counts ? @counts[day] : records_on(day).size
 
-    def count_on(day)
-      by_day
-      return records_on(day).size unless @busy
-      (@counts ||= {})[day] ||= within(day, day).count
-    end
     def in_month?(day) = day.month == month.month
     def today?(day) = day == Date.current
 
@@ -61,6 +56,20 @@ module Wibawa
     def within(from, to)
       range = datetime? ? from.in_time_zone.beginning_of_day..to.in_time_zone.end_of_day : from..to
       query.relation.where(field => range).reorder(field)
+    end
+
+    # One statement for every day's count, and one for every day's first few:
+    # a database across a network costs a round trip per query.
+    def day_counts
+      counts = days.map { |day| "(#{within(day, day).unscope(:order, :select).select('COUNT(*)').to_sql})" }
+      model.connection.select_rows("SELECT #{counts.join(', ')}").first.map(&:to_i)
+    end
+
+    def first_of_each_day
+      sql = days.each_index.map { |i| "SELECT * FROM (#{within(days[i], days[i]).limit(PER_DAY).to_sql}) day_#{i}" }.join(" UNION ALL ")
+      model.find_by_sql(sql).tap do |records|
+        ActiveRecord::Associations::Preloader.new(records: records, associations: resource.index_includes).call if resource.index_includes.any?
+      end
     end
 
     def datetime? = %i[datetime timestamp timestamptz].include?(model.columns_hash[field.to_s]&.type)
