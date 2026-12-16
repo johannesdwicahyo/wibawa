@@ -66,8 +66,8 @@ Wibawa.resource Product do
 end
 
 # A year of warehouse movements: a million rows in the hosted demo, to show
-# paging by id (no OFFSET), PostgreSQL's estimated count, and the board and
-# calendar reading only what they show.
+# paging by id (no OFFSET), PostgreSQL's estimated count, and every view
+# reading only what it shows.
 Wibawa.resource StockMovement do
   menu group: "Catalog", icon: "box", label: "Stock movements"
   actions :index, :show, except: [ :export ] # a million rows: no CSV download on the public demo
@@ -85,4 +85,6 @@ Wibawa.resource StockMovement do
 
   kanban :kind, card: %i[product quantity]
   calendar :created_at
+  gallery :swatch, card: %i[kind created_at]
+  map latitude: :latitude, longitude: :longitude # shown when MAP_TILES_URL names a tile service
 end
