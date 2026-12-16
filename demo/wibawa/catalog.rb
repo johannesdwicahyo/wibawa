@@ -85,6 +85,6 @@ Wibawa.resource StockMovement do
 
   kanban :kind, card: %i[product quantity]
   calendar :created_at
-  gallery :swatch, card: %i[kind created_at]
+  gallery :swatch, card: %i[created_at]
   map latitude: :latitude, longitude: :longitude # shown when MAP_TILES_URL names a tile service
 end
