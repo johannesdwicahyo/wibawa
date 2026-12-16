@@ -48,10 +48,12 @@ module Wibawa
       resources_path(resource: resource.key, **preserved_params("month").symbolize_keys, month: date.strftime("%Y-%m"))
     end
 
-    def record_url(record) = resource.action?(:show) ? resource_path(resource: resource.key, id: record) : nil
-    def name(record) = presenter.display_name(record)
+    def record_url(record) = show? ? presenter.record_path(resource, record) : nil
+    def name(record) = (@names ||= {}.compare_by_identity)[record] ||= presenter.display_name(record) # phones and the grid both show it
 
     private
+
+    def show? = defined?(@show) ? @show : (@show = resource.action?(:show))
 
     def within(from, to)
       range = datetime? ? from.in_time_zone.beginning_of_day..to.in_time_zone.end_of_day : from..to
