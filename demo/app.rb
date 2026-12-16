@@ -241,6 +241,8 @@ unless ActiveRecord::Base.connection.table_exists?(:demo_state)
   Demo.seed_shop
   Demo.seed_movements
 end
+# The calendar reads a day at a time on the big table: older databases get the index on boot.
+ActiveRecord::Base.connection.add_index(:stock_movements, :created_at, if_not_exists: true)
 
 Demo::Application.routes.draw do
   mount Wibawa::Engine, at: "/admin"

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The calendar stays right on a busy table: a month with more than 1,000 records shows each day's first three and its true "+N more" count, instead of only the month's first 1,000. The hosted demo shows the board and the calendar on its million stock movements
+
 ## 0.4.1 (2026-12-16)
 
 - `actions ..., except: [:export]` turns off a resource's CSV download (the button and the `.csv` URL); export still comes with `:index` by default
