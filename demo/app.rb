@@ -110,7 +110,8 @@ end
 
 module Demo
   SHOP_TABLES = %w[line_items orders customers products wibawa_saved_views wibawa_audit_entries].freeze
-  MOVEMENTS = HOSTED ? 1_000_000 : 20_000
+  MOVEMENTS = HOSTED ? 1_000_000 : 20_000 # about
+  MOVEMENTS_VERSION = 2 # bump to rebuild the movements on the next boot
 
   def self.postgres? = ActiveRecord::Base.connection.adapter_name.match?(/postg/i)
 
@@ -130,7 +131,8 @@ module Demo
     end
   end
 
-  # The shop's cities, as in demo/seeds.rb.
+  # The shop's cities, in demo/seeds.rb's order: Yogyakarta, Surakarta, Pekalongan,
+  # Cirebon, Semarang, Jakarta, Bandung, Surabaya.
   CITIES = [ [ -7.797, 110.370 ], [ -7.575, 110.824 ], [ -6.889, 109.675 ], [ -6.732, 108.552 ],
              [ -6.966, 110.416 ], [ -6.208, 106.846 ], [ -6.917, 107.619 ], [ -7.257, 112.752 ] ].freeze
 
@@ -149,18 +151,34 @@ module Demo
     seed_movements
   end
 
-  # One statement, so a million rows take seconds and no Ruby objects.
+  # One statement, so a million rows take seconds and no Ruby objects. Each
+  # row number goes through a few multiply-and-wrap hashes (Knuth's), so kinds,
+  # products, cities and days vary like a shop's, not in a visible cycle.
   def self.seed_movements
     conn = ActiveRecord::Base.connection
     products = Product.count
-    numbers = postgres? ? "SELECT generate_series(1, #{MOVEMENTS}) AS n" : "WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM s WHERE n < #{MOVEMENTS}) SELECT n FROM s"
-    created = postgres? ? "NOW() - (n * INTERVAL '31 seconds')" : "datetime('now', '-' || (n * 31) || ' seconds')"
-    # Each movement happens in one of the shop's cities, scattered a few kilometres around it.
-    place = ->(i) { "CASE n % #{CITIES.size} #{CITIES.each_with_index.map { |c, k| "WHEN #{k} THEN #{c[i]}" }.join(' ')} END + ((n * 37) % 1000 - 500) / 10000.0" }
+    generated = MOVEMENTS * 129 / 100 # about 1 in 4.5 is dropped below, for busier and quieter days
+    per_day = generated / 365
+    numbers = postgres? ? "SELECT generate_series(1, #{generated}) AS n" : "WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM s WHERE n < #{generated}) SELECT n FROM s"
+    seconds = "CAST(#{generated} - n AS BIGINT) * 86400 / #{per_day}" # the newest movement has the highest id
+    created = postgres? ? "NOW() - (#{seconds}) * INTERVAL '1 second'" : "datetime('now', '-' || (#{seconds}) || ' seconds')"
+    hash = ->(value, prime) { "(CAST(#{value} AS BIGINT) * #{prime}) % 4294967296 / 65536" } # 0..65535
+    hashes = { keep: 2654435761, kind: 2246822519, quantity: 3266489917, product: 668265263, city: 374761393,
+               lat1: 2971215073, lat2: 1597334677, lng1: 3812015801, lng2: 2860486313 }
+    columns = hashes.map { |name, prime| "#{hash.('n', prime)} AS #{name}" }.join(", ")
+    kind = "CASE WHEN kind % 100 < 62 THEN 1 WHEN kind % 100 < 85 THEN 0 WHEN kind % 100 < 94 THEN 2 ELSE 3 END" # mostly sold
+    quantity = "CASE WHEN kind % 100 BETWEEN 62 AND 84 THEN 10 + quantity % 41 ELSE 1 + quantity % 4 END" # stock arrives by the bolt
+    product = "1 + ((product % 256) * (product % 256) / 256 + product % 256) * #{products} / 512" # the first few sell most
+    shares = [ 25, 12, 6, 5, 10, 20, 12, 10 ] # % of movements per city, in CITIES order: Yogyakarta and Jakarta busiest
+    city = ->(i) { "CASE #{CITIES.each_with_index.map { |c, k| "WHEN city % 100 < #{shares[0..k].sum} THEN #{c[i]}" }.join(' ')} END" }
+    spread = ->(x, y) { "((#{x} % 256 + #{y} % 256) / 510.0 - 0.5) * 0.16" } # within about 9 km, denser in the middle
     conn.execute(<<~SQL)
       INSERT INTO stock_movements (product_id, kind, quantity, created_at, latitude, longitude)
-      SELECT 1 + (n * 7) % #{products}, (n * 13) % 4, 1 + (n * 11) % 9, #{created}, #{place.(0)}, #{place.(1)} FROM (#{numbers}) numbers
+      SELECT #{product}, #{kind}, #{quantity}, #{created}, #{city.(0)} + #{spread.('lat1', 'lat2')}, #{city.(1)} + #{spread.('lng1', 'lng2')}
+      FROM (SELECT n, #{hash.("n / #{per_day}", 2654435761)} AS busy, #{columns} FROM (#{numbers}) numbers) mixed
+      WHERE keep % 100 < 55 + busy % 46
     SQL
+    conn.update("UPDATE demo_state SET movements = #{MOVEMENTS_VERSION}")
     conn.execute("ANALYZE stock_movements") if postgres?
   end
 
@@ -258,7 +276,8 @@ unless ActiveRecord::Base.connection.table_exists?(:demo_state)
   ActiveRecord::Base.connection.insert("INSERT INTO demo_state (seeded_at) VALUES (NULL)")
   Demo.seed_shop
 end
-Demo.create_movements unless ActiveRecord::Base.connection.table_exists?(:stock_movements) && ActiveRecord::Base.connection.column_exists?(:stock_movements, :latitude)
+ActiveRecord::Base.connection.add_column(:demo_state, :movements, :integer, if_not_exists: true)
+Demo.create_movements unless ActiveRecord::Base.connection.select_value("SELECT movements FROM demo_state").to_i == Demo::MOVEMENTS_VERSION
 
 Demo::Application.routes.draw do
   mount Wibawa::Engine, at: "/admin"
