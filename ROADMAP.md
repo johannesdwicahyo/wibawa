@@ -99,6 +99,8 @@ Other ways to look at a resource, and lists that stay fast at millions of rows.
 
 **Exit:** the hosted demo shows every view on a table of a million rows, and its index pages answer in under 200 ms.
 
+**Met** 2026-12-20: stock movements (about a million rows) shows table, board, calendar, gallery and map; median server time 45–160 ms per view, map the slowest with rare spikes past 300 ms on the 0.5 vCPU box.
+
 ## M5 · 1.0, stability
 
 - [ ] Freeze the DSL and the component API; semantic versioning from here
