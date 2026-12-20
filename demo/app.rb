@@ -111,7 +111,7 @@ end
 module Demo
   SHOP_TABLES = %w[line_items orders customers products wibawa_saved_views wibawa_audit_entries].freeze
   MOVEMENTS = HOSTED ? 1_000_000 : 20_000 # about
-  MOVEMENTS_VERSION = 2 # bump to rebuild the movements on the next boot
+  MOVEMENTS_VERSION = 3 # bump to rebuild the movements on the next boot
 
   def self.postgres? = ActiveRecord::Base.connection.adapter_name.match?(/postg/i)
 
@@ -152,7 +152,7 @@ module Demo
   end
 
   # One statement, so a million rows take seconds and no Ruby objects. Each
-  # row number goes through a few multiply-and-wrap hashes (Knuth's), so kinds,
+  # row number goes through a few multiply, square and wrap hashes, so kinds,
   # products, cities and days vary like a shop's, not in a visible cycle.
   def self.seed_movements
     conn = ActiveRecord::Base.connection
@@ -162,7 +162,11 @@ module Demo
     numbers = postgres? ? "SELECT generate_series(1, #{generated}) AS n" : "WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM s WHERE n < #{generated}) SELECT n FROM s"
     seconds = "CAST(#{generated} - n AS BIGINT) * 86400 / #{per_day}" # the newest movement has the highest id
     created = postgres? ? "NOW() - (#{seconds}) * INTERVAL '1 second'" : "datetime('now', '-' || (#{seconds}) || ' seconds')"
-    hash = ->(value, prime) { "(CAST(#{value} AS BIGINT) * #{prime}) % 4294967296 / 65536" } # 0..65535
+    # 0..65535. Multiplying alone keeps neighbours in step (a Weyl sequence); the squaring scrambles them.
+    hash = lambda do |value, prime|
+      x = "((CAST(#{value} AS BIGINT) * #{prime}) % 4294967296)"
+      "((#{x} * (#{x} / 65536 + 1)) % 4294967296 / 65536)"
+    end
     hashes = { keep: 2654435761, kind: 2246822519, quantity: 3266489917, product: 668265263, city: 374761393,
                lat1: 2971215073, lat2: 1597334677, lng1: 3812015801, lng2: 2860486313 }
     columns = hashes.map { |name, prime| "#{hash.('n', prime)} AS #{name}" }.join(", ")
